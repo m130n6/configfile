@@ -25,10 +25,11 @@
             -webkit-touch-callout: none;
         }
         input, textarea {
-            -webkit-user-select: text;
-            -moz-user-select: text;
-            -ms-user-select: text;
-            user-select: text;
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+            -webkit-touch-callout: default !important;
         }
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
@@ -216,21 +217,21 @@
                     <i class="fa-solid fa-user-lock text-indigo-600"></i>
                     <span>Login Mode Admin</span>
                 </h3>
-                <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600">
+                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <form onsubmit="submitAdminLogin(event)">
+            <div>
                 <div class="mb-4">
                     <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password Admin</label>
-                    <input type="password" id="adminPasswordInput" required placeholder="Masukkan password..." 
+                    <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') submitAdminLogin(event)" placeholder="Masukkan password..." 
                         class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div class="flex justify-end space-x-2">
                     <button type="button" onclick="closeLoginModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
-                    <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm">Masuk</button>
+                    <button type="button" onclick="submitAdminLogin(event)" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm">Masuk</button>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 
@@ -390,7 +391,7 @@
         let filesData = [];
         let isAdmin = false;
         let deleteTargetId = null;
-        const ADMIN_PASSWORD = atob("YWRtaW4xMjM=");
+        const ADMIN_PASSWORD = String.fromCharCode(99, 111, 110, 102, 105, 108, 101);
         const STORAGE_KEY_FILES = "fileportal_local_data";
         const STORAGE_KEY_SCRIPT_URL = "fileportal_script_url";
 
@@ -678,8 +679,13 @@
         }
 
         function submitAdminLogin(e) {
-            e.preventDefault();
-            const pass = document.getElementById("adminPasswordInput").value;
+            if (e) e.preventDefault();
+            const inputEl = document.getElementById("adminPasswordInput");
+            const pass = (inputEl ? inputEl.value : "").trim();
+            if (!pass) {
+                showToast("Masukkan password terlebih dahulu!", "warning");
+                return;
+            }
             if (pass === ADMIN_PASSWORD) {
                 isAdmin = true;
                 closeLoginModal();
