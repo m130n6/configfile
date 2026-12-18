@@ -1,921 +1,1532 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Config File - Google Sheet DB</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.06) 0px, transparent 50%),
-                radial-gradient(at 50% 100%, rgba(139, 92, 246, 0.05) 0px, transparent 50%);
-            background-attachment: fixed;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-            -webkit-touch-callout: none;
-        }
-        input, textarea {
-            -webkit-user-select: text !important;
-            -moz-user-select: text !important;
-            -ms-user-select: text !important;
-            user-select: text !important;
-            -webkit-touch-callout: default !important;
-        }
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Animasi Interaktif Kartu & Modal */
-        @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(14px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .animate-card {
-            animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            opacity: 0;
-        }
-        .file-card {
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .file-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.04);
-            border-color: #c7d2fe;
-        }
-        .btn-interactive {
-            transition: all 0.2s ease;
-        }
-        .btn-interactive:active {
-            transform: scale(0.96);
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" id="themeColorMeta" content="#dbeafe">
+<title>Config File — Unduhan Teknisi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230a84ff'/%3E%3Cstop offset='1' stop-color='%235e5ce6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h13l9 9v31H22z'/%3E%3Cpath d='M35 12v9h9'/%3E%3Cpath d='M28 34h12M28 43h12'/%3E%3C/g%3E%3Ccircle cx='32' cy='34' r='3' fill='%23fff'/%3E%3Ccircle cx='38' cy='43' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+  // Tema tanpa kedip: terapkan pilihan tersimpan sebelum halaman digambar.
+  (function () {
+    try {
+      var saved = localStorage.getItem("configfile_theme");
+      if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+      var dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.getElementById("themeColorMeta").setAttribute("content", dark ? "#070b1d" : "#dbeafe");
+    } catch (e) {}
+  })();
+</script>
+<style>
+  /* ============ TOKEN WARNA (gaya kaca iOS, terang) ============ */
+  :root{
+    --ink:#101828; --ink-2:#344054; --muted:#5b6b82;
+    --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.74);
+    --glass-soft:rgba(255,255,255,.42);
+    --stroke:rgba(255,255,255,.75); --stroke-soft:rgba(16,24,40,.08);
+    --field:rgba(255,255,255,.66);
+    --shadow:0 18px 44px rgba(31,53,110,.16), inset 0 1px 0 rgba(255,255,255,.85);
+    --shadow-sm:0 8px 24px rgba(31,53,110,.12), inset 0 1px 0 rgba(255,255,255,.8);
+    --accent:#0a84ff; --accent-2:#5e5ce6;
+    --mark:rgba(255,214,64,.55);
+    --aurora-base:linear-gradient(160deg,#dbeafe 0%,#e0e7ff 34%,#fce7f3 68%,#d1fae5 100%);
+    --blob-op:.75;
+    --ok:#16a34a; --warn:#d97706; --bad:#e11d48; --sync:#4f46e5;
+    --radius:26px;
+    --spring:cubic-bezier(.22,1.36,.36,1);
+  }
+  /* ============ TOKEN WARNA (gelap) ============ */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#f2f6ff; --ink-2:#d6deee; --muted:#9fb0c9;
+      --glass:rgba(22,28,48,.55); --glass-strong:rgba(26,33,56,.78);
+      --glass-soft:rgba(22,28,48,.4);
+      --stroke:rgba(255,255,255,.22); --stroke-soft:rgba(255,255,255,.1);
+      --field:rgba(13,18,36,.55);
+      --shadow:0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+      --shadow-sm:0 8px 24px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.13);
+      --mark:rgba(255,214,64,.4);
+      --aurora-base:linear-gradient(160deg,#070b1d 0%,#0d1230 38%,#1c0f2e 72%,#06231c 100%);
+      --blob-op:.55;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#f2f6ff; --ink-2:#d6deee; --muted:#9fb0c9;
+    --glass:rgba(22,28,48,.55); --glass-strong:rgba(26,33,56,.78);
+    --glass-soft:rgba(22,28,48,.4);
+    --stroke:rgba(255,255,255,.22); --stroke-soft:rgba(255,255,255,.1);
+    --field:rgba(13,18,36,.55);
+    --shadow:0 18px 44px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+    --shadow-sm:0 8px 24px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.13);
+    --mark:rgba(255,214,64,.4);
+    --aurora-base:linear-gradient(160deg,#070b1d 0%,#0d1230 38%,#1c0f2e 72%,#06231c 100%);
+    --blob-op:.55;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--aurora-base)}
+  body{
+    margin:0; color:var(--ink);
+    background:var(--aurora-base);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; user-select:none;
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 96px);
+    min-height:100vh;
+  }
+  input,textarea,select{
+    -webkit-user-select:text !important; -moz-user-select:text !important;
+    -ms-user-select:text !important; user-select:text !important;
+    font:inherit; color:var(--ink);
+  }
+  button{font:inherit; cursor:pointer; color:inherit}
+  a{color:inherit}
+  .hidden{display:none !important}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 18px}
+  .icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.05;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .icon-sm{width:17px;height:17px}
+
+  /* ============ WALLPAPER AURORA ============ */
+  .aurora{position:fixed; inset:-4%; z-index:-1; overflow:hidden; background:var(--aurora-base);
+    transform:translate3d(var(--ax,0px),var(--ay,0px),0); transition:transform .9s cubic-bezier(.22,1,.36,1); will-change:transform}
+  .blob{position:absolute; border-radius:50%; filter:blur(70px); opacity:var(--blob-op); will-change:transform}
+  .blob.b1{width:52vw;height:52vw;min-width:340px;min-height:340px;background:#38bdf8;top:-16%;left:-12%;animation:drift1 26s ease-in-out infinite alternate}
+  .blob.b2{width:46vw;height:46vw;min-width:300px;min-height:300px;background:#f472b6;top:6%;right:-14%;animation:drift2 32s ease-in-out infinite alternate}
+  .blob.b3{width:42vw;height:42vw;min-width:280px;min-height:280px;background:#fb923c;bottom:-18%;left:16%;animation:drift1 38s ease-in-out infinite alternate-reverse}
+  .blob.b4{width:38vw;height:38vw;min-width:260px;min-height:260px;background:#34d399;bottom:-10%;right:8%;animation:drift2 30s ease-in-out infinite alternate-reverse}
+  @keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(9vw,6vh) scale(1.14)}}
+  @keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-8vw,9vh) scale(.96)}}
+
+  .glass{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(22px) saturate(1.7); backdrop-filter:blur(22px) saturate(1.7);
+    border:1px solid var(--stroke); box-shadow:var(--shadow-sm);
+  }
+
+  /* ============ HEADER PILL MELAYANG ============ */
+  header{position:sticky; top:12px; z-index:40; padding:12px 14px 0}
+  .header-in{
+    max-width:1180px; margin:0 auto; border-radius:999px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:10px 12px 10px 14px; transition:padding .35s var(--spring);
+  }
+  header.shrunk .header-in{padding-top:6px; padding-bottom:6px;box-shadow:0 22px 48px rgba(31,53,110,.28),inset 0 1px 0 rgba(255,255,255,.85)}
+  header.shrunk .logo{width:38px;height:38px;border-radius:12px}
+  .brand{display:flex; align-items:center; gap:12px; min-width:0}
+  .logo{
+    width:48px;height:48px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;
+    position:relative;overflow:hidden;isolation:isolate;
+    background:
+      radial-gradient(120% 90% at 22% 8%,rgba(255,255,255,.75),rgba(255,255,255,0) 46%),
+      linear-gradient(145deg,#64d2ff 0%,#0a84ff 42%,#5e5ce6 78%,#bf5af2 100%);
+    box-shadow:0 14px 28px rgba(10,132,255,.45),0 4px 10px rgba(94,92,230,.35),
+      inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -8px 14px rgba(30,10,90,.32),inset 1px 0 0 rgba(255,255,255,.35);
+    transition:width .35s var(--spring),height .35s var(--spring);
+  }
+  .logo::before{
+    content:"";position:absolute;z-index:0;left:3px;right:3px;top:2px;height:52%;
+    border-radius:13px 13px 50% 50%/13px 13px 100% 100%;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.04));
+  }
+  .logo::after{
+    content:"";position:absolute;z-index:0;left:10%;right:10%;bottom:3px;height:34%;
+    border-radius:50%;background:radial-gradient(50% 100% at 50% 100%,rgba(255,255,255,.4),rgba(255,255,255,0) 70%);
+  }
+  .logo .icon{width:28px;height:28px;stroke-width:1.75;position:relative;z-index:1;filter:drop-shadow(0 3px 4px rgba(10,20,80,.4))}
+  .brand-name{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+  .db-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
+  .db-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+  .db-dot.online{background:var(--ok);box-shadow:0 0 0 4px rgba(22,163,74,.18)}
+  .db-dot.sync{background:var(--sync);animation:pulse 1s ease-in-out infinite}
+  .db-dot.error{background:var(--bad)}
+  @keyframes pulse{50%{transform:scale(1.5);opacity:.55}}
+  .header-actions{display:flex;gap:8px;flex:none}
+  .hbtn{
+    min-width:46px;height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--stroke);
+    background:var(--glass-soft);display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    font-size:13.5px;font-weight:650;transition:transform .25s var(--spring),background .2s;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  }
+  .hbtn:hover{transform:translateY(-1px)}
+  .hbtn:active{transform:scale(.95)}
+  .hbtn.admin-on{background:linear-gradient(140deg,#0a84ff,#5e5ce6);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(10,132,255,.4)}
+  .theme-label{font-size:13px}
+
+  /* ============ BANNER ADMIN ============ */
+  .admin-banner{
+    margin-top:16px;border-radius:var(--radius);padding:14px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  .admin-banner .ab-left{display:flex;align-items:center;gap:11px;min-width:0}
+  .admin-banner .ab-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#ff9f0a,#ff453a);box-shadow:0 8px 18px rgba(255,120,40,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+  .admin-banner b{font-size:15px;display:block}
+  .admin-banner small{color:var(--muted);font-size:12.5px}
+  .ab-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .btn{
+    min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--stroke);
+    background:var(--glass-soft);display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-size:14px;font-weight:650;text-decoration:none;transition:transform .25s var(--spring),filter .2s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:scale(.96)}
+  .btn:disabled{opacity:.6;pointer-events:none}
+  .btn-accent{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(140deg,#2ea1ff,#0a84ff 45%,#5e5ce6);color:#fff;border-color:transparent;box-shadow:0 12px 26px rgba(10,132,255,.42),inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -6px 12px rgba(20,10,90,.25)}
+  .btn-danger{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%),linear-gradient(140deg,#ff6a5e,#ff453a 45%,#ff2d55);color:#fff;border-color:transparent;box-shadow:0 12px 26px rgba(255,45,85,.38),inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -6px 12px rgba(110,0,30,.25)}
+  .btn-edit{background:rgba(255,159,10,.16);color:#b25e00;border-color:rgba(255,159,10,.4)}
+  .btn-del{background:rgba(255,69,58,.13);color:#c81e1e;border-color:rgba(255,69,58,.35)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-edit{color:#ffb340}:root:not([data-theme="light"]) .btn-del{color:#ff8a80}}
+  :root[data-theme="dark"] .btn-edit{color:#ffb340}
+  :root[data-theme="dark"] .btn-del{color:#ff8a80}
+
+  /* ============ JUDUL + PANEL FILTER ============ */
+  .page-head{margin:30px 2px 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .page-head h1{margin:0;font-size:clamp(28px,4.5vw,38px);font-weight:850;letter-spacing:-.03em}
+  .page-head p{margin:5px 0 0;color:var(--ink-2);font-size:14.5px}
+
+  .panel{border-radius:var(--radius);padding:16px}
+  .search-row{display:flex;gap:10px;align-items:stretch}
+  .search-box{
+    flex:1;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 8px 0 18px;
+    border-radius:999px;background:var(--field);border:1px solid var(--stroke-soft);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:box-shadow .2s,border-color .2s;
+  }
+  .search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(10,132,255,.2)}
+  .search-box .icon{color:var(--muted)}
+  .search-box input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16px;min-height:44px}
+  .search-box input::placeholder{color:var(--muted)}
+  .search-clear{
+    width:44px;height:44px;border-radius:50%;border:0;background:var(--glass-soft);
+    display:grid;place-items:center;color:var(--muted);flex:none;transition:transform .25s var(--spring);
+  }
+  .search-clear:active{transform:scale(.9)}
+  .kbd-hint{font-size:11px;color:var(--muted);border:1px solid var(--stroke-soft);border-radius:7px;padding:3px 7px;background:var(--glass-soft);white-space:nowrap}
+  .icon-btn{
+    width:54px;min-height:54px;border-radius:999px;border:1px solid var(--stroke);
+    background:var(--glass-soft);display:grid;place-items:center;flex:none;
+    transition:transform .25s var(--spring);
+  }
+  .icon-btn:hover{transform:translateY(-1px)}
+  .icon-btn:active{transform:scale(.93)}
+  .icon-btn.spinning .icon{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .chips-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .chips{display:contents}
+  .chip{
+    min-height:46px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--stroke);
+    background:var(--glass-soft);display:inline-flex;align-items:center;gap:8px;
+    font-size:14px;font-weight:650;transition:transform .25s var(--spring),background .2s,color .2s;
+  }
+  .chip .icon{width:19px;height:19px}
+  .chip .n{font-size:12px;font-weight:750;background:var(--glass-strong);border:1px solid var(--stroke-soft);border-radius:999px;padding:2px 8px;color:var(--ink-2)}
+  .chip:hover{transform:translateY(-1px)}
+  .chip:active{transform:scale(.95)}
+  .chip.active{color:#fff;border-color:transparent;box-shadow:0 12px 24px rgba(31,53,110,.3),inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -6px 12px rgba(0,0,0,.18)}
+  .chip.active .n{background:rgba(255,255,255,.28);color:#fff;border-color:transparent}
+  .chip[data-cat="Semua"].active{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%),linear-gradient(140deg,#0a84ff,#5e5ce6)}
+  .chip[data-cat="Konfigurasi"].active{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%),linear-gradient(140deg,#0a84ff,#0066d6)}
+  .chip[data-cat="Firmware"].active{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%),linear-gradient(140deg,#ff9f0a,#ff6a00)}
+  .chip[data-cat="Aplikasi"].active{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%),linear-gradient(140deg,#bf5af2,#ff375f)}
+  .chip[data-cat="Edukasi/Tutorial"].active{background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%),linear-gradient(140deg,#30d158,#0a9d58)}
+
+  .view-toggle{display:flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass-soft);margin-left:auto;flex:none}
+  .view-toggle button{
+    width:48px;height:42px;border-radius:999px;border:0;background:transparent;display:grid;place-items:center;
+    color:var(--muted);transition:background .2s,color .2s,transform .25s var(--spring);
+  }
+  .view-toggle button.active{background:var(--glass-strong);color:var(--ink);box-shadow:0 4px 14px rgba(31,53,110,.16),inset 0 1px 0 rgba(255,255,255,.6)}
+  .view-toggle button:active{transform:scale(.92)}
+
+  /* ============ KARTU FILE ============ */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+  .grid.list{grid-template-columns:1fr}
+  .card{
+    border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:0;
+    transition:transform .35s var(--spring),box-shadow .3s;
+    animation:cardIn .55s var(--spring) both;
+  }
+  .card{transform-style:preserve-3d;will-change:transform}
+  .card:hover{transform:translateY(-4px)}
+  .card.tilting{transition:box-shadow .3s}
+  .card .tile{transition:transform .35s var(--spring)}
+  .card:hover .tile{transform:translate3d(var(--ix,0px),var(--iy,0px),26px) scale(1.07) rotate(-2deg)}
+  .card:active{transform:scale(.992)}
+  .btn-accent{position:relative;overflow:hidden}
+  .btn-accent .dl-progress{position:absolute;left:0;bottom:0;height:4px;width:0;background:rgba(255,255,255,.85);border-radius:99px}
+  .btn-accent.downloading .dl-progress{animation:dlBar .9s ease forwards}
+  @keyframes dlBar{from{width:4%}to{width:100%}}
+  @keyframes countPop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .chip .n.pop{animation:countPop .45s var(--spring)}
+  .search-suggest{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13px;color:var(--muted)}
+  .search-suggest button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--stroke);background:var(--glass-soft);font-weight:650;font-size:13px;display:inline-flex;gap:7px;align-items:center;transition:transform .25s var(--spring)}
+  .search-suggest button:active{transform:scale(.94)}
+  .search-suggest .icon{width:16px;height:16px}
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  .wa-float{transform:translateY(10px) scale(.94);opacity:.92}
+  .wa-float.awake{transform:none;opacity:1}
+  .wa-float:hover{transform:translateY(-3px) scale(1.02)}
+  @keyframes cardIn{from{transform:translateY(14px) scale(.985)}to{transform:none}}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+  /* Ikon kategori: 3D glossy ala ikon aplikasi modern (kaca berlapis) */
+  .tile{
+    width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:#fff;flex:none;
+    position:relative;overflow:hidden;isolation:isolate;
+    box-shadow:0 16px 30px rgba(31,53,110,.3),inset 0 1.5px 0 rgba(255,255,255,.75),
+      inset 0 -9px 15px rgba(0,0,0,.22),inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(0,0,0,.08);
+  }
+  .tile::before{
+    content:"";position:absolute;z-index:0;left:3px;right:3px;top:2px;height:54%;
+    border-radius:16px 16px 50% 50%/16px 16px 100% 100%;
+    background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.05));
+  }
+  .tile::after{
+    content:"";position:absolute;z-index:0;left:9%;right:9%;bottom:3px;height:36%;
+    border-radius:50%;background:radial-gradient(50% 100% at 50% 100%,rgba(255,255,255,.42),rgba(255,255,255,0) 70%);
+  }
+  .tile .icon{width:31px;height:31px;stroke-width:1.7;position:relative;z-index:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.32))}
+  .tile.Konfigurasi{
+    background:radial-gradient(120% 90% at 22% 8%,rgba(255,255,255,.8),rgba(255,255,255,0) 46%),
+      linear-gradient(145deg,#7dd8ff 0%,#0a84ff 48%,#0057c2 100%);
+    box-shadow:0 16px 32px rgba(10,132,255,.48),0 5px 12px rgba(0,87,194,.35),
+      inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -9px 15px rgba(0,40,110,.35),inset 1px 0 0 rgba(255,255,255,.4);
+  }
+  .tile.Firmware{
+    background:radial-gradient(120% 90% at 22% 8%,rgba(255,255,255,.85),rgba(255,255,255,0) 46%),
+      linear-gradient(145deg,#ffe45e 0%,#ff9f0a 48%,#f25400 100%);
+    box-shadow:0 16px 32px rgba(255,140,0,.48),0 5px 12px rgba(242,84,0,.35),
+      inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -9px 15px rgba(120,40,0,.32),inset 1px 0 0 rgba(255,255,255,.45);
+  }
+  .tile.Aplikasi{
+    background:radial-gradient(120% 90% at 22% 8%,rgba(255,255,255,.8),rgba(255,255,255,0) 46%),
+      linear-gradient(145deg,#e08cff 0%,#bf5af2 42%,#ff375f 100%);
+    box-shadow:0 16px 32px rgba(220,60,180,.45),0 5px 12px rgba(255,55,95,.35),
+      inset 0 1.5px 0 rgba(255,255,255,.8),inset 0 -9px 15px rgba(90,0,70,.32),inset 1px 0 0 rgba(255,255,255,.4);
+  }
+  .tile.Edukasi{
+    background:radial-gradient(120% 90% at 22% 8%,rgba(255,255,255,.82),rgba(255,255,255,0) 46%),
+      linear-gradient(145deg,#8ff0b3 0%,#30d158 48%,#078a45 100%);
+    box-shadow:0 16px 32px rgba(30,190,90,.45),0 5px 12px rgba(7,138,69,.35),
+      inset 0 1.5px 0 rgba(255,255,255,.82),inset 0 -9px 15px rgba(0,80,40,.32),inset 1px 0 0 rgba(255,255,255,.42);
+  }
+  .badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .badge{
+    font-size:11.5px;font-weight:750;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--stroke-soft);background:var(--glass-soft);color:var(--ink-2);
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .badge .icon{width:13px;height:13px}
+  .badge.Konfigurasi{color:#0066d6;background:rgba(10,132,255,.13);border-color:rgba(10,132,255,.3)}
+  .badge.Firmware{color:#b25e00;background:rgba(255,159,10,.15);border-color:rgba(255,159,10,.38)}
+  .badge.Aplikasi{color:#a4136e;background:rgba(255,55,95,.12);border-color:rgba(255,55,95,.3)}
+  .badge.Edukasi{color:#087a43;background:rgba(48,209,88,.14);border-color:rgba(48,209,88,.35)}
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]) .badge.Konfigurasi{color:#7cc4ff}
+    :root:not([data-theme="light"]) .badge.Firmware{color:#ffb340}
+    :root:not([data-theme="light"]) .badge.Aplikasi{color:#ff8fb3}
+    :root:not([data-theme="light"]) .badge.Edukasi{color:#6fe3a1}
+  }
+  :root[data-theme="dark"] .badge.Konfigurasi{color:#7cc4ff}
+  :root[data-theme="dark"] .badge.Firmware{color:#ffb340}
+  :root[data-theme="dark"] .badge.Aplikasi{color:#ff8fb3}
+  :root[data-theme="dark"] .badge.Edukasi{color:#6fe3a1}
+
+  .card h3{margin:0 0 7px;font-size:16.5px;font-weight:780;letter-spacing:-.015em;line-height:1.35;overflow-wrap:anywhere}
+  .card p{margin:0 0 18px;font-size:13.5px;line-height:1.6;color:var(--muted);flex:1;overflow-wrap:anywhere}
+  mark{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
+  .card-actions{display:flex;gap:8px;padding-top:15px;border-top:1px solid var(--stroke-soft)}
+  .card-actions .btn{flex:1;min-height:48px}
+  .mini-btn{
+    width:48px;height:48px;border-radius:999px;border:1px solid var(--stroke);
+    background:var(--glass-soft);display:grid;place-items:center;flex:none;color:var(--ink-2);
+    transition:transform .25s var(--spring),color .2s;
+  }
+  .mini-btn:hover{color:var(--accent);transform:translateY(-1px)}
+  .mini-btn:active{transform:scale(.92)}
+  .admin-actions{display:flex;gap:8px;margin-top:9px}
+  .admin-actions .btn{flex:1;min-height:46px;font-size:13.5px}
+
+  /* tampilan list */
+  .grid.list .card{flex-direction:row;align-items:center;gap:16px;padding:16px 18px}
+  .grid.list .card-top{margin:0}
+  .grid.list .badges{display:none}
+  .grid.list .card-main{flex:1;min-width:0}
+  .grid.list .card p{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .grid.list .card-actions{border:0;padding:0;flex:none}
+  .grid.list .admin-actions{margin:0;flex:none}
+  .grid.list .admin-actions .btn{flex:none;padding:0 14px}
+
+  /* ============ SKELETON & KOSONG ============ */
+  .skeleton{border-radius:var(--radius);padding:20px;min-height:210px}
+  .sk{border-radius:12px;background:linear-gradient(100deg,var(--glass-soft) 40%,var(--glass-strong) 50%,var(--glass-soft) 60%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .empty{margin-top:18px;border-radius:var(--radius);padding:52px 24px;text-align:center}
+  .empty .tile{margin:0 auto 16px;background:linear-gradient(145deg,#98989f,#636366)}
+  .empty h3{margin:0 0 7px;font-size:18px}
+  .empty p{margin:0 auto 20px;color:var(--muted);font-size:14px;max-width:420px;line-height:1.6}
+
+  /* ============ FOOTER ============ */
+  footer{margin-top:34px}
+  .admin-url{border-radius:var(--radius);padding:18px;margin-bottom:16px}
+  .admin-url h3{margin:0 0 5px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .admin-url p{margin:0 0 13px;font-size:13px;color:var(--muted);line-height:1.55}
+  .url-row{display:flex;gap:9px;flex-wrap:wrap}
+  .url-row input{
+    flex:1;min-width:220px;min-height:50px;border-radius:999px;border:1px solid var(--stroke-soft);
+    background:var(--field);padding:0 18px;font-size:14px;outline:none;
+  }
+  .url-row input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(10,132,255,.2)}
+  .foot-line{
+    border-radius:999px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);
+  }
+  .foot-line .brand-name{font-size:15px;color:var(--ink)}
+
+  /* ============ WA MELAYANG ============ */
+  .wa-float{
+    position:fixed;right:16px;z-index:45;text-decoration:none;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);
+    display:flex;align-items:center;gap:10px;padding:10px 18px 10px 11px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 52%),linear-gradient(140deg,#3ce879,#17b45c 55%,#0d7a3e);color:#fff;font-weight:720;font-size:14.5px;
+    box-shadow:0 16px 34px rgba(18,140,74,.46),inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -7px 14px rgba(0,70,35,.3);
+    transition:transform .3s var(--spring);
+  }
+  .wa-float:hover{transform:translateY(-3px) scale(1.02)}
+  .wa-float:active{transform:scale(.96)}
+  .wa-float .wa-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center}
+
+  /* ============ MODAL & TOAST ============ */
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;
+    background:rgba(8,12,28,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    animation:fadeIn .25s ease both;
+  }
+  @keyframes fadeIn{from{opacity:0}}
+  .modal{
+    width:100%;max-width:460px;border-radius:30px;padding:26px;
+    background:var(--glass-strong);border:1px solid var(--stroke);box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(28px) saturate(1.7);backdrop-filter:blur(28px) saturate(1.7);
+    animation:modalIn .45s var(--spring) both;max-height:calc(100dvh - 40px);overflow:auto;
+  }
+  @keyframes modalIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+  .modal .tile{margin-bottom:15px}
+  .modal h3{margin:0 0 6px;font-size:20px;font-weight:820;letter-spacing:-.02em}
+  .modal .sub{margin:0 0 18px;font-size:13.5px;color:var(--muted);line-height:1.55}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;font-weight:720;color:var(--ink-2);margin-bottom:7px}
+  .field input,.field select,.field textarea{
+    width:100%;min-height:50px;border-radius:16px;border:1px solid var(--stroke-soft);
+    background:var(--field);padding:12px 15px;font-size:15px;outline:none;resize:vertical;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(10,132,255,.2)}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal-actions{display:flex;gap:9px;margin-top:20px}
+  .modal-actions .btn{flex:1;min-height:50px}
+
+  .toast{
+    position:fixed;left:50%;z-index:70;transform:translate(-50%,90px);opacity:0;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
+    display:flex;align-items:center;gap:10px;max-width:min(92vw,480px);
+    padding:13px 19px;border-radius:999px;font-size:14px;font-weight:650;
+    background:rgba(16,24,40,.88);color:#fff;border:1px solid rgba(255,255,255,.2);
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    transition:transform .5s var(--spring),opacity .35s;pointer-events:none;text-align:left;
+  }
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .toast .icon{width:20px;height:20px}
+  .toast .ok{color:#30d158}.toast .err{color:#ff6961}.toast .warn{color:#ffd60a}.toast .info{color:#64d2ff}
+
+  /* ============ RESPONSIF ============ */
+  @media (max-width:1020px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:680px){
+    .wrap{padding:0 14px}
+    header{padding:10px 10px 0;top:8px}
+    .brand-name{font-size:16.5px}
+    .db-line{font-size:11px}
+    .logo{width:42px;height:42px;border-radius:13px}
+    .theme-label{display:none}
+    .hbtn{min-width:44px;height:44px;padding:0 11px}
+    .grid{grid-template-columns:1fr}
+    .grid.list .card{flex-wrap:wrap}
+    .grid.list .card-main{flex:1 1 180px}
+    .grid.list .card>div:last-child{flex:1 1 100%}
+    .grid.list .card-actions{width:100%}
+    .grid.list .admin-actions{width:100%}
+    .grid.list .admin-actions .btn{flex:1}
+    .kbd-hint{display:none}
+    .field-row{grid-template-columns:1fr}
+    .page-head{margin-top:24px}
+    .wa-float span{display:none}
+    .wa-float{padding:9px}
+    .wa-float .wa-ic{width:42px;height:42px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+    .blob{animation:none}
+  }
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+<body>
+<div class="aurora" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+</div>
 
-    <!-- Navbar -->
-    <header class="bg-white/85 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 shadow-sm transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
-            <div class="flex items-center space-x-3 sm:space-x-3.5 min-w-0">
-                <div class="bg-gradient-to-br from-indigo-600 to-violet-600 text-white p-2.5 sm:p-3 rounded-2xl shadow-md shadow-indigo-200 shrink-0 transform hover:rotate-3 transition">
-                    <i class="fa-solid fa-cloud-arrow-down text-lg sm:text-xl"></i>
-                </div>
-                <div class="truncate">
-                    <h1 class="font-extrabold text-base sm:text-xl text-slate-900 tracking-tight leading-tight truncate">Config File</h1>
-                    <div class="flex items-center space-x-1.5 mt-0.5">
-                        <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                        <span id="dbStatusText" class="text-[11px] sm:text-xs text-slate-500 font-medium truncate">Mode Simulasi (Lokal)</span>
-                    </div>
-                </div>
-            </div>
+<!-- Sprite ikon Config File: satu keluarga garis membulat, motif file -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="ic-file-config" viewBox="0 0 24 24">
+      <path d="M7 3h6.5L18 7.5V21H7z"/><path d="M13.5 3v4.5H18"/>
+      <path d="M9.6 13h4.8M9.6 16.8h4.8"/>
+      <circle cx="11.1" cy="13" r="1.6" fill="currentColor" stroke="none"/>
+      <circle cx="13.5" cy="16.8" r="1.6" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-file-chip" viewBox="0 0 24 24">
+      <path d="M7 3h6.5L18 7.5V21H7z"/><path d="M13.5 3v4.5H18"/>
+      <rect x="10" y="12.2" width="5" height="5" rx="1"/>
+      <path d="M11.2 12.2V10.6M13.8 12.2V10.6M11.2 18.8v-1.6M13.8 18.8v-1.6M10 13.7H8.7M10 15.9H8.7M16.3 13.7H15M16.3 15.9H15"/>
+    </symbol>
+    <symbol id="ic-file-app" viewBox="0 0 24 24">
+      <path d="M7 3h6.5L18 7.5V21H7z"/><path d="M13.5 3v4.5H18"/>
+      <rect x="9.6" y="11.4" width="2.7" height="2.7" rx=".8"/>
+      <rect x="13.2" y="11.4" width="2.7" height="2.7" rx=".8"/>
+      <rect x="9.6" y="15" width="2.7" height="2.7" rx=".8"/>
+      <rect x="13.2" y="15" width="2.7" height="2.7" rx=".8"/>
+    </symbol>
+    <symbol id="ic-file-play" viewBox="0 0 24 24">
+      <path d="M7 3h6.5L18 7.5V21H7z"/><path d="M13.5 3v4.5H18"/>
+      <path d="M10.6 12.2v5.4l4.6-2.7z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-file-stack" viewBox="0 0 24 24">
+      <path d="M9 5h5.5L19 9.5V21H9z"/><path d="M14.5 5v4.5H19"/>
+      <path d="M9 17.5H6.5A1.5 1.5 0 0 1 5 16V6.5A1.5 1.5 0 0 1 6.5 5H9"/>
+      <path d="M11.8 14.5h4.4M11.8 17.8h4.4"/>
+    </symbol>
+    <symbol id="ic-file-search" viewBox="0 0 24 24">
+      <path d="M6 3h6.5L17 7.5V21H6z"/><path d="M12.5 3v4.5H17"/>
+      <circle cx="11" cy="14.2" r="3.1"/><path d="m13.4 16.6 2.8 2.8"/>
+    </symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20.5 3.5v4h-4"/></symbol>
+    <symbol id="ic-display" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M9.5 20.5h5M12 17v3.5"/></symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>
+    </symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20.2 14.8A8.4 8.4 0 1 1 9.2 3.8a6.8 6.8 0 0 0 11 11z"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/>
+      <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-unlock" viewBox="0 0 24 24">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/>
+      <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.4-1.2"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24">
+      <path d="M12 3.2 5 5.6v5.6c0 4.6 3 7.7 7 9.6 4-1.9 7-5 7-9.6V5.6z"/>
+      <path d="m9 11.8 2.2 2.2 4-4.2"/>
+    </symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="ic-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24">
+      <path d="M12 3.5v10"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/>
+      <path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5v-2"/>
+    </symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/></symbol>
+    <symbol id="ic-edit" viewBox="0 0 24 24">
+      <path d="M6 3h6.5L17 7.5V21H6z"/><path d="M12.5 3v4.5H17"/>
+      <path d="m9.2 16.8.7-2.5 3.9-3.9 1.8 1.8-3.9 3.9z"/>
+    </symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24">
+      <path d="M4 6.5h16M9.5 6V4.2A1.2 1.2 0 0 1 10.7 3h2.6a1.2 1.2 0 0 1 1.2 1.2V6"/>
+      <path d="M6.5 6.5 7.4 19a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8l.9-12.5"/>
+      <path d="M10 10.5v6M14 10.5v6"/>
+    </symbol>
+    <symbol id="ic-grid" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/>
+      <rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>
+    </symbol>
+    <symbol id="ic-list" viewBox="0 0 24 24">
+      <path d="M9 6h11M9 12h11M9 18h11"/>
+      <circle cx="5" cy="6" r="1.15" fill="currentColor" stroke="none"/>
+      <circle cx="5" cy="12" r="1.15" fill="currentColor" stroke="none"/>
+      <circle cx="5" cy="18" r="1.15" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-link" viewBox="0 0 24 24">
+      <path d="M10.5 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.6 4.6 0 1 0-6.5-6.5l-1.4 1.4"/>
+      <path d="M13.5 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.6 4.6 0 1 0 6.5 6.5l1.4-1.4"/>
+    </symbol>
+    <symbol id="ic-save" viewBox="0 0 24 24">
+      <path d="M5 3.5h11L20.5 8v12.5h-15.5z"/><path d="M8 3.5v5h8v-5M8 20.5v-6.5h8v6.5"/>
+    </symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="m8.4 12.4 2.5 2.5 4.7-5.1"/></symbol>
+    <symbol id="ic-alert" viewBox="0 0 24 24">
+      <path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.4"/><circle cx="12" cy="17.2" r="1.1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.8"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="1.15" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-chat" viewBox="0 0 24 24">
+      <path d="M21 11.8a8.6 8.6 0 0 1-12.4 7.7L3.5 21l1.6-4.9A8.6 8.6 0 1 1 21 11.8z"/>
+      <path d="M9.2 8.6c.3-.7 1.3-.8 1.7-.1l.7 1.3c.2.4.1.9-.2 1.2l-.6.6a6.8 6.8 0 0 0 2.6 2.6l.6-.6c.3-.3.8-.4 1.2-.2l1.3.7c.7.4.6 1.4-.1 1.7-3.6 1.5-8.7-3.6-7.2-7.2z"/>
+    </symbol>
+  </defs>
+</svg>
 
-            <div class="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
-                <!-- Tombol Konfigurasi Google Sheet -->
-                <button onclick="openConfigModal()" class="btn-interactive px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-indigo-600 bg-slate-100/90 hover:bg-indigo-50 rounded-xl transition flex items-center space-x-1.5 border border-slate-200/60" title="Pengaturan Google Sheet">
-                    <i class="fa-solid fa-database"></i>
-                    <span class="hidden sm:inline">Database Sheet</span>
-                </button>
+<!-- HEADER -->
+<header id="siteHeader">
+  <div class="header-in glass">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#ic-file-config"/></svg></span>
+      <div>
+        <div class="brand-name">Config File</div>
+        <div class="db-line"><span id="dbStatusDot" class="db-dot"></span><span id="dbStatusText">Mode Simulasi (Lokal)</span></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeBtn" class="hbtn" type="button" onclick="cycleTheme()" title="Tema: Sistem" aria-label="Ganti tema">
+        <svg class="icon" aria-hidden="true"><use id="themeIconUse" href="#ic-display"/></svg>
+        <span class="theme-label" id="themeLabel">Sistem</span>
+      </button>
+      <button id="adminToggleBtn" class="hbtn" type="button" onclick="handleAdminClick()" title="Mode Admin" aria-label="Mode Admin">
+        <svg class="icon" aria-hidden="true"><use id="adminIconUse" href="#ic-lock"/></svg>
+        <span class="theme-label" id="adminLabel">Admin</span>
+      </button>
+    </div>
+  </div>
+</header>
 
-                <!-- Tombol Toggle Mode Admin -->
-                <button id="adminToggleBtn" onclick="handleAdminClick()" class="btn-interactive p-2.5 sm:p-3 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100/90 hover:bg-slate-200/80 rounded-xl transition flex items-center justify-center border border-slate-200/60" title="Mode Admin">
-                    <i class="fa-solid fa-lock text-slate-500" id="adminIcon"></i>
-                </button>
-            </div>
-        </div>
-    </header>
+<main class="wrap">
+  <!-- BANNER ADMIN -->
+  <div id="adminBanner" class="admin-banner glass hidden">
+    <div class="ab-left">
+      <span class="ab-ic"><svg class="icon" aria-hidden="true"><use href="#ic-shield"/></svg></span>
+      <div>
+        <b>Mode Admin aktif</b>
+        <small>Kamu bisa tambah, edit, dan hapus file dari daftar.</small>
+      </div>
+    </div>
+    <div class="ab-actions">
+      <button class="btn btn-accent" type="button" onclick="openFormModal()">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-plus"/></svg>Tambah File
+      </button>
+      <button class="btn" type="button" onclick="logoutAdmin()">Keluar Admin</button>
+    </div>
+  </div>
 
-    <!-- Banner Mode Admin (Muncul saat Admin Aktif) -->
-    <div id="adminBanner" class="hidden bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 text-white px-4 py-3 shadow-md">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm gap-3">
-            <div class="flex items-center space-x-2.5 text-center sm:text-left">
-                <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-user-shield text-indigo-100"></i>
-                </div>
-                <span>Anda sedang berada di <strong>Mode Admin</strong>. Anda dapat menambah, mengedit, dan menghapus daftar file.</span>
-            </div>
-            <div class="flex items-center space-x-2 w-full sm:w-auto justify-center sm:justify-end shrink-0">
-                <button onclick="openFormModal()" class="btn-interactive bg-white text-indigo-700 hover:bg-indigo-50 px-3.5 py-2 rounded-xl font-semibold transition shadow-sm flex items-center space-x-1.5 flex-1 sm:flex-initial justify-center">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Tambah File Baru</span>
-                </button>
-                <button onclick="logoutAdmin()" class="btn-interactive bg-indigo-800/80 hover:bg-indigo-900 text-white px-3.5 py-2 rounded-xl font-medium transition border border-indigo-400/30">
-                    Keluar Admin
-                </button>
-            </div>
-        </div>
+  <!-- JUDUL -->
+  <div class="page-head">
+    <div>
+      <h1>Daftar File</h1>
+      <p>Config, firmware, aplikasi, dan tutorial buat teknisi videotron.</p>
+    </div>
+  </div>
+
+  <!-- PANEL FILTER -->
+  <section class="panel glass" aria-label="Pencarian dan filter file">
+    <div class="search-row">
+      <div class="search-box">
+        <svg class="icon" aria-hidden="true"><use href="#ic-search"/></svg>
+        <input type="text" id="searchInput" placeholder="Cari file config, firmware, aplikasi..." aria-label="Cari file" autocomplete="off" oninput="onSearchInput()" onfocus="onSearchFocus()" onblur="onSearchBlur()">
+        <span class="kbd-hint">Ctrl+K</span>
+        <button id="searchClear" class="search-clear hidden" type="button" onclick="clearSearch()" title="Hapus pencarian" aria-label="Hapus pencarian">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-x"/></svg>
+        </button>
+      </div>
+      <button id="refreshBtn" class="icon-btn" type="button" onclick="fetchFilesFromDB(true)" title="Muat ulang data" aria-label="Muat ulang data">
+        <svg class="icon" aria-hidden="true"><use href="#ic-refresh"/></svg>
+      </button>
     </div>
 
-    <!-- Konten Utama -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
-        
-        <!-- Filter & Pencarian -->
-        <div class="bg-white/90 backdrop-blur-sm p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm mb-6 flex flex-col md:flex-row gap-3 sm:gap-4 items-stretch md:items-center justify-between">
-            <!-- Pencarian -->
-            <div class="relative w-full md:flex-1 md:max-w-md">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                <input type="text" id="searchInput" oninput="renderFiles()" placeholder="Cari nama file atau deskripsi..." 
-                    class="w-full pl-10 pr-4 py-2.5 bg-slate-50/80 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition">
-            </div>
-
-            <!-- Filter Kategori & Tombol Refresh -->
-            <div class="flex items-center space-x-2 w-full md:w-auto justify-between md:justify-end">
-                <div class="relative flex-grow md:flex-grow-0 min-w-[160px]">
-                    <select id="categoryFilter" onchange="renderFiles()" class="w-full bg-slate-50/80 hover:bg-slate-100/70 border border-slate-200 text-slate-700 font-medium text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition cursor-pointer">
-                        <option value="Semua">Semua Kategori</option>
-                        <option value="Konfigurasi">Konfigurasi</option>
-                        <option value="Firmware">Firmware</option>
-                        <option value="Aplikasi">Aplikasi / Software</option>
-                        <option value="Media">Media / Video / Audio</option>
-                        <option value="Lainnya">Lainnya</option>
-                    </select>
-                </div>
-
-                <button onclick="fetchFilesFromDB()" class="btn-interactive p-2.5 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200/70 rounded-xl transition shrink-0" title="Muat Ulang Data">
-                    <i class="fa-solid fa-arrows-rotate" id="refreshIcon"></i>
-                </button>
-            </div>
-        </div>
-
-        <!-- Indikator Loading -->
-        <div id="loadingIndicator" class="hidden py-16 text-center">
-            <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-indigo-600 border-t-transparent mb-3"></div>
-            <p class="text-slate-500 text-sm font-medium">Sinkronisasi dengan database...</p>
-        </div>
-
-        <!-- Grid Daftar File -->
-        <div id="fileGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            <!-- Item file akan di-render di sini oleh JavaScript -->
-        </div>
-
-        <!-- State Kosong -->
-        <div id="emptyState" class="hidden bg-white/90 rounded-2xl border border-slate-200/80 p-10 sm:p-12 text-center my-4 shadow-sm">
-            <div class="w-16 h-16 bg-indigo-50 text-indigo-400 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">
-                <i class="fa-regular fa-folder-open"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-800 mb-1">Tidak ada file ditemukan</h3>
-            <p class="text-slate-500 text-sm max-w-md mx-auto">Belum ada file yang tersedia atau pencarian Anda tidak cocok dengan data manapun.</p>
-        </div>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="bg-white/80 backdrop-blur-sm border-t border-slate-200/80 py-5 mt-12 pb-20 sm:pb-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-4">
-            <!-- Input Google Apps Script Web App URL (Hanya muncul di Mode Admin) -->
-            <div id="adminUrlSection" class="hidden bg-slate-50 p-4 rounded-xl border border-slate-200">
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                    <i class="fa-solid fa-link mr-1 text-indigo-600"></i> Google Apps Script Web App URL
-                </label>
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/....../exec" 
-                        class="flex-grow px-3.5 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                    <div class="flex gap-2">
-                        <button onclick="saveConfig()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold rounded-xl transition shadow-sm whitespace-nowrap">
-                            Simpan & Hubungkan
-                        </button>
-                        <button onclick="disconnectSheet()" class="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs sm:text-sm font-medium rounded-xl transition whitespace-nowrap">
-                            Putuskan
-                        </button>
-                    </div>
-                </div>
-                <p class="text-[11px] text-slate-500 mt-1.5">Kosongkan atau klik Putuskan jika ingin menggunakan mode simulasi (penyimpanan lokal browser).</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ================= MODAL LOGIN ADMIN ================= -->
-    <div id="loginModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-user-lock text-indigo-600"></i>
-                    <span>Login Mode Admin</span>
-                </h3>
-                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div>
-                <div class="mb-4">
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password Admin</label>
-                    <input type="password" id="adminPasswordInput" onkeydown="if(event.key==='Enter') submitAdminLogin(event)" placeholder="Masukkan password..." 
-                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-                <div class="flex justify-end space-x-2">
-                    <button type="button" onclick="closeLoginModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
-                    <button type="button" onclick="submitAdminLogin(event)" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm">Masuk</button>
-                </div>
-            </div>
-        </div>
+    <div class="search-suggest hidden" id="searchSuggest">
+      <span>Cepat ke:</span>
+      <button type="button" onclick="quickCategory('Konfigurasi')"><svg class="icon" aria-hidden="true"><use href="#ic-file-config"/></svg>Konfigurasi</button>
+      <button type="button" onclick="quickCategory('Firmware')"><svg class="icon" aria-hidden="true"><use href="#ic-file-chip"/></svg>Firmware</button>
+      <button type="button" onclick="quickCategory('Aplikasi')"><svg class="icon" aria-hidden="true"><use href="#ic-file-app"/></svg>Aplikasi</button>
+      <button type="button" onclick="quickCategory('Edukasi/Tutorial')"><svg class="icon" aria-hidden="true"><use href="#ic-file-play"/></svg>Edukasi/Tutorial</button>
     </div>
 
-    <!-- ================= MODAL TAMBAH / EDIT FILE ================= -->
-    <div id="formModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-100 my-8">
-            <div class="flex items-center justify-between mb-5">
-                <h3 id="formModalTitle" class="text-lg font-bold text-slate-900">Tambah File Baru</h3>
-                <button onclick="closeFormModal()" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <form id="fileForm" onsubmit="saveFile(event)" class="space-y-4">
-                <input type="hidden" id="fileIdInput">
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nama / Judul File <span class="text-red-500">*</span></label>
-                    <input type="text" id="fileTitleInput" required placeholder="Contoh: Modul Panduan Belajar React PDF" 
-                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Kategori</label>
-                        <select id="fileCategoryInput" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
-                            <option value="Konfigurasi">Konfigurasi</option>
-                            <option value="Firmware">Firmware</option>
-                            <option value="Aplikasi">Aplikasi / Software</option>
-                            <option value="Media">Media / Video / Audio</option>
-                            <option value="Lainnya">Lainnya</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Ukuran File</label>
-                        <input type="text" id="fileSizeInput" placeholder="Contoh: 15.4 MB" 
-                            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Link Unduhan (URL) <span class="text-red-500">*</span></label>
-                    <input type="url" id="fileUrlInput" required placeholder="https://drive.google.com/file/d/..." 
-                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <p class="text-[11px] text-slate-400 mt-1">Mendukung link Google Drive, MediaFire, Dropbox, atau direct link lainnya.</p>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Deskripsi File</label>
-                    <textarea id="fileDescInput" rows="3" placeholder="Tuliskan keterangan singkat mengenai isi file ini..." 
-                        class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
-                </div>
-
-                <div class="pt-3 flex justify-end space-x-2 border-t border-slate-100">
-                    <button type="button" onclick="closeFormModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
-                    <button type="submit" id="saveFileBtn" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition shadow-sm flex items-center space-x-1.5">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Simpan Data</span>
-                    </button>
-                </div>
-            </form>
-        </div>
+    <div class="chips-row">
+      <div class="chips" id="categoryChips" role="group" aria-label="Filter kategori"></div>
+      <div class="view-toggle" role="group" aria-label="Tampilan daftar">
+        <button id="viewGridBtn" type="button" class="active" aria-pressed="true" onclick="setView('grid')" title="Tampilan grid" aria-label="Tampilan grid">
+          <svg class="icon" aria-hidden="true"><use href="#ic-grid"/></svg>
+        </button>
+        <button id="viewListBtn" type="button" aria-pressed="false" onclick="setView('list')" title="Tampilan daftar" aria-label="Tampilan daftar">
+          <svg class="icon" aria-hidden="true"><use href="#ic-list"/></svg>
+        </button>
+      </div>
     </div>
+  </section>
 
-    <!-- ================= MODAL KONFIRMASI HAPUS ================= -->
-    <div id="deleteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-100 text-center">
-            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-900 mb-1">Hapus File Ini?</h3>
-            <p id="deleteFileName" class="text-xs text-slate-500 mb-5">Data yang dihapus tidak dapat dikembalikan.</p>
-            <div class="flex justify-center space-x-2">
-                <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition w-1/2">Batal</button>
-                <button id="confirmDeleteBtn" onclick="executeDelete()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition w-1/2">Ya, Hapus</button>
-            </div>
-        </div>
+  <!-- SKELETON LOADING -->
+  <div id="loadingIndicator" class="grid hidden" aria-hidden="true">
+    <div class="skeleton glass"><div class="sk" style="width:56px;height:56px;border-radius:17px"></div><div class="sk" style="height:18px;margin-top:18px;width:82%"></div><div class="sk" style="height:13px;margin-top:10px;width:95%"></div><div class="sk" style="height:13px;margin-top:7px;width:64%"></div><div class="sk" style="height:48px;margin-top:22px;border-radius:999px"></div></div>
+    <div class="skeleton glass"><div class="sk" style="width:56px;height:56px;border-radius:17px"></div><div class="sk" style="height:18px;margin-top:18px;width:74%"></div><div class="sk" style="height:13px;margin-top:10px;width:92%"></div><div class="sk" style="height:13px;margin-top:7px;width:58%"></div><div class="sk" style="height:48px;margin-top:22px;border-radius:999px"></div></div>
+    <div class="skeleton glass"><div class="sk" style="width:56px;height:56px;border-radius:17px"></div><div class="sk" style="height:18px;margin-top:18px;width:88%"></div><div class="sk" style="height:13px;margin-top:10px;width:90%"></div><div class="sk" style="height:13px;margin-top:7px;width:70%"></div><div class="sk" style="height:48px;margin-top:22px;border-radius:999px"></div></div>
+  </div>
+
+  <!-- GRID FILE -->
+  <div id="fileGrid" class="grid"></div>
+
+  <!-- KEADAAN KOSONG -->
+  <div id="emptyState" class="empty glass hidden">
+    <span class="tile"><svg class="icon" aria-hidden="true"><use href="#ic-file-search"/></svg></span>
+    <h3>File tidak ditemukan</h3>
+    <p>Coba kata kunci lain, atau reset pencarian dan filter kategorinya.</p>
+    <button class="btn btn-accent" type="button" onclick="resetFilters()">
+      <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-refresh"/></svg>Reset Filter
+    </button>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div id="adminUrlSection" class="admin-url glass hidden">
+      <h3><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-link"/></svg>URL Google Apps Script</h3>
+      <p>Alamat Web App yang menghubungkan halaman ini ke Google Sheet. Kosongkan lalu simpan untuk beralih ke mode lokal.</p>
+      <div class="url-row">
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/....../exec" aria-label="URL Google Apps Script">
+        <button class="btn btn-accent" type="button" onclick="saveConfig()">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-save"/></svg>Simpan
+        </button>
+        <button class="btn" type="button" onclick="disconnectSheet()">Putuskan</button>
+      </div>
     </div>
-
-    <!-- ================= MODAL KONFIGURASI GOOGLE SHEET ================= -->
-    <div id="configModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-100 my-8">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center space-x-2.5">
-                    <div class="bg-emerald-100 text-emerald-600 p-2 rounded-xl">
-                        <i class="fa-solid fa-table text-lg"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-slate-900">Pengaturan Database Google Sheet</h3>
-                        <p class="text-xs text-slate-500">Hubungkan aplikasi ini dengan Google Sheet Anda secara gratis</p>
-                    </div>
-                </div>
-                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <div class="space-y-4 text-xs sm:text-sm">
-                <!-- Langkah-langkah -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-slate-600 text-xs">
-                    <p class="font-bold text-slate-800">Cara Menghubungkan ke Google Sheet:</p>
-                    <ol class="list-decimal list-inside space-y-1">
-                        <li>Buka <strong>Google Sheets</strong> dan buat Spreadsheet baru.</li>
-                        <li>Klik menu <strong>Ekstensi (Extensions) &rarr; Apps Script</strong>.</li>
-                        <li>Hapus kode yang ada, lalu tempelkan kode dari file <strong>Code.gs</strong> dan simpan.</li>
-                        <li>Klik tombol <strong>Terapkan (Deploy) &rarr; Deployment baru (New deployment)</strong>.</li>
-                        <li>Pilih jenis <strong>Aplikasi Web (Web App)</strong>.</li>
-                        <li>Atur <em>Execute as</em>: <strong>Me</strong>, dan <em>Who has access</em>: <strong>Anyone (Siapa saja)</strong>, lalu klik <strong>Deploy</strong>.</li>
-                        <li>Salin <strong>Web App URL</strong> yang muncul ke kolom input paling bawah halaman saat berada di <strong>Mode Admin</strong>.</li>
-                    </ol>
-                </div>
-
-                <div class="pt-3 flex justify-end border-t border-slate-100">
-                    <button type="button" onclick="closeConfigModal()" class="px-4 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Tutup</button>
-                </div>
-            </div>
-        </div>
+    <div class="foot-line glass">
+      <span class="brand-name">Config File</span>
+      <span>Arsip config &amp; firmware teknisi videotron</span>
     </div>
+  </footer>
+</main>
 
-    <!-- ================= TOAST NOTIFICATION ================= -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center space-x-3 text-sm">
-            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
-            <span id="toastMessage">Berhasil disimpan!</span>
-        </div>
+<!-- WA MELAYANG -->
+<a href="https://wa.me/628158855537" target="_blank" rel="noopener noreferrer" class="wa-float" title="Hubungi WhatsApp Teknisi" aria-label="Kontak Teknisi via WhatsApp">
+  <span class="wa-ic"><svg class="icon" aria-hidden="true"><use href="#ic-chat"/></svg></span>
+  <span>Kontak Teknisi</span>
+</a>
+
+<!-- MODAL LOGIN ADMIN -->
+<div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="modal">
+    <span class="tile Konfigurasi"><svg class="icon" aria-hidden="true"><use href="#ic-lock"/></svg></span>
+    <h3 id="loginTitle">Mode Admin</h3>
+    <p class="sub">Masukkan password admin untuk mengelola daftar file.</p>
+    <div class="field">
+      <label for="adminPasswordInput">Password Admin</label>
+      <input type="password" id="adminPasswordInput" placeholder="Masukkan password..." autocomplete="current-password"
+             onkeydown="if(event.key==='Enter') submitAdminLogin(event)">
     </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" onclick="closeLoginModal()">Batal</button>
+      <button class="btn btn-accent" type="button" onclick="submitAdminLogin(event)">
+        <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-unlock"/></svg>Masuk
+      </button>
+    </div>
+  </div>
+</div>
 
-    <!-- ================= FLOATING WHATSAPP TEKNISI ================= -->
-    <a href="https://wa.me/628158855537" target="_blank" rel="noopener noreferrer" 
-        class="btn-interactive fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-40 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white px-4 py-3 rounded-full shadow-lg shadow-emerald-500/30 hover:shadow-xl hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all duration-300 flex items-center space-x-2 group"
-        title="Hubungi WhatsApp Teknisi">
-        <i class="fa-brands fa-whatsapp text-xl sm:text-2xl group-hover:scale-110 transition-transform"></i>
-        <span class="text-xs sm:text-sm font-semibold pr-0.5">Kontak Teknisi</span>
-    </a>
+<!-- MODAL TAMBAH / EDIT -->
+<div id="formModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+  <div class="modal">
+    <span class="tile Aplikasi"><svg class="icon" aria-hidden="true"><use href="#ic-file-config"/></svg></span>
+    <h3 id="formModalTitle">Tambah File Baru</h3>
+    <p class="sub">Isi data file, nanti langsung tampil di daftar dan tersimpan ke Google Sheet.</p>
+    <form id="fileForm" onsubmit="saveFile(event)">
+      <input type="hidden" id="fileIdInput">
+      <div class="field">
+        <label for="fileTitleInput">Nama File</label>
+        <input type="text" id="fileTitleInput" required placeholder="Contoh: Config Panel P4 Indoor 320x160">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="fileCategoryInput">Kategori</label>
+          <select id="fileCategoryInput">
+            <option value="Konfigurasi">Konfigurasi</option>
+            <option value="Firmware">Firmware</option>
+            <option value="Aplikasi">Aplikasi</option>
+            <option value="Edukasi/Tutorial">Edukasi/Tutorial</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fileSizeInput">Ukuran</label>
+          <input type="text" id="fileSizeInput" placeholder="Contoh: 15.4 MB">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fileUrlInput">Link File</label>
+        <input type="url" id="fileUrlInput" required placeholder="https://drive.google.com/file/d/...">
+      </div>
+      <div class="field">
+        <label for="fileDescInput">Deskripsi</label>
+        <textarea id="fileDescInput" rows="3" placeholder="Tulis keterangan singkat soal isi file ini..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" type="button" onclick="closeFormModal()">Batal</button>
+        <button type="submit" id="saveFileBtn" class="btn btn-accent">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-save"/></svg>Simpan Data
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
 
-    <!-- ================= SCRIPT APLIKASI ================= -->
-    <script>
-        // --- PROTEKSI KEAMANAN KODE (ANTI-INSPECT & ANTI-INTIP) ---
-        document.addEventListener("contextmenu", function(e) {
-            e.preventDefault();
+<!-- MODAL HAPUS -->
+<div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+  <div class="modal">
+    <span class="tile Firmware"><svg class="icon" aria-hidden="true"><use href="#ic-trash"/></svg></span>
+    <h3 id="deleteTitle">Hapus File Ini?</h3>
+    <p class="sub" id="deleteFileName">Data yang dihapus tidak bisa dikembalikan.</p>
+    <div class="modal-actions">
+      <button class="btn" type="button" onclick="closeDeleteModal()">Batal</button>
+      <button id="confirmDeleteBtn" class="btn btn-danger" type="button" onclick="executeDelete()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast" role="status" aria-live="polite">
+  <svg id="toastIcon" class="icon ok" aria-hidden="true"><use id="toastIconUse" href="#ic-check"/></svg>
+  <span id="toastMessage">Berhasil disimpan!</span>
+</div>
+
+<script>
+  // ============ PROTEKSI ANTI-INSPECT (sama seperti file asli) ============
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); return false; });
+  document.addEventListener("keydown", function (e) {
+    if (
+      e.key === "F12" ||
+      ((e.ctrlKey || e.metaKey) && e.shiftKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) ||
+      ((e.ctrlKey || e.metaKey) && ["U", "u", "S", "s"].includes(e.key))
+    ) { e.preventDefault(); return false; }
+  });
+
+  // =====================================================================
+  // TEMPAT MENGISI LINK WEB APP GOOGLE APPS SCRIPT (ISI DI DALAM TANDA KUTIP)
+  // =====================================================================
+  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYCIgDuBzJlLeCd3XEkvUejAtfJu7VmKbqJftOytGbBoAaipdbzNUEyijRZCX0P8Cd/exec";
+
+  const ADMIN_PASSWORD = String.fromCharCode(99, 111, 110, 102, 105, 108, 101);
+  const STORAGE_KEY_FILES = "fileportal_local_data";
+  const STORAGE_KEY_SCRIPT_URL = "fileportal_script_url";
+  const THEME_KEY = "configfile_theme";
+  const VIEW_KEY = "configfile_view";
+
+  // Kategori resmi — hanya empat ini yang pernah tampil di halaman.
+  const CATEGORIES = ["Konfigurasi", "Firmware", "Aplikasi", "Edukasi/Tutorial"];
+  const CATEGORY_META = {
+    "Semua":              { icon: "ic-file-stack",  cls: "Semua" },
+    "Konfigurasi":        { icon: "ic-file-config", cls: "Konfigurasi" },
+    "Firmware":           { icon: "ic-file-chip",   cls: "Firmware" },
+    "Aplikasi":           { icon: "ic-file-app",    cls: "Aplikasi" },
+    "Edukasi/Tutorial":   { icon: "ic-file-play",   cls: "Edukasi" }
+  };
+
+  // Data lama dari Sheet/cache yang kategorinya di luar daftar resmi
+  // dipetakan ke kategori resmi terdekat supaya tidak ada badge asing.
+  function normalizeCategory(category) {
+    const cat = String(category || "").trim();
+    if (CATEGORIES.includes(cat)) return cat;
+    if (cat === "Media" || cat === "Dokumen") return "Edukasi/Tutorial";
+    return "Konfigurasi"; // kategori lama lain, kosong, atau tidak dikenal
+  }
+
+  // Data contoh mode lokal: relevan buat teknisi videotron, kategori resmi saja.
+  const defaultFiles = [
+    { id: "1710001", title: "Config Panel P4 Indoor 320x160.cfg", category: "Konfigurasi", size: "2.4 MB",
+      url: "https://drive.google.com/drive/my-drive",
+      description: "Contoh file konfigurasi receiver card panel P4 indoor. Sesuaikan mapping dan mode scan dengan panel di lapangan sebelum dipakai." },
+    { id: "1710002", title: "Firmware Sending Card Videotron", category: "Firmware", size: "36.8 MB",
+      url: "https://drive.google.com/drive/my-drive",
+      description: "Contoh paket firmware sending card. Pastikan versi dan tipe hardware cocok sebelum melakukan upgrade." },
+    { id: "1710003", title: "Installer Aplikasi Utility v2.1 (Windows)", category: "Aplikasi", size: "48.0 MB",
+      url: "https://drive.google.com/file/d/1B2M2Y8AsgTpgAmY7PhCfg/view?usp=sharing",
+      description: "Aplikasi pendukung produktivitas kerja untuk sistem operasi Windows 10 dan Windows 11 64-bit." },
+    { id: "1710004", title: "Tutorial Kalibrasi Warna Videotron", category: "Edukasi/Tutorial", size: "18.5 MB",
+      url: "https://drive.google.com/drive/my-drive",
+      description: "Contoh materi tutorial kalibrasi warna dan kecerahan panel videotron langkah demi langkah." }
+  ];
+
+  // --- STATE ---
+  let filesData = [];
+  let isAdmin = false;
+  let deleteTargetId = null;
+  let selectedCategory = "Semua";
+  let viewMode = "grid";
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let prevChipCounts = null;
+  try { if (localStorage.getItem(VIEW_KEY) === "list") viewMode = "list"; } catch (e) {}
+
+  // ============ TEMA: Sistem -> Terang -> Gelap ============
+  const THEME_ORDER = ["system", "light", "dark"];
+  const THEME_LABEL = { system: "Sistem", light: "Terang", dark: "Gelap" };
+  const THEME_ICON = { system: "ic-display", light: "ic-sun", dark: "ic-moon" };
+
+  function getThemePref() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      return (saved === "light" || saved === "dark") ? saved : "system";
+    } catch (e) { return "system"; }
+  }
+
+  function applyThemePref(pref) {
+    const root = document.documentElement;
+    try {
+      if (pref === "system") { root.removeAttribute("data-theme"); localStorage.removeItem(THEME_KEY); }
+      else { root.setAttribute("data-theme", pref); localStorage.setItem(THEME_KEY, pref); }
+    } catch (e) {}
+    const resolved = pref === "system"
+      ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      : pref;
+    document.getElementById("themeColorMeta").setAttribute("content", resolved === "dark" ? "#070b1d" : "#dbeafe");
+    const next = THEME_ORDER[(THEME_ORDER.indexOf(pref) + 1) % THEME_ORDER.length];
+    document.getElementById("themeIconUse").setAttribute("href", "#" + THEME_ICON[pref]);
+    document.getElementById("themeLabel").textContent = THEME_LABEL[pref];
+    const btn = document.getElementById("themeBtn");
+    btn.title = "Tema: " + THEME_LABEL[pref] + " — klik untuk ganti ke " + THEME_LABEL[next];
+    btn.setAttribute("aria-label", "Tema: " + THEME_LABEL[pref] + ". Klik untuk mengganti ke " + THEME_LABEL[next]);
+  }
+
+  function cycleTheme() {
+    const next = THEME_ORDER[(THEME_ORDER.indexOf(getThemePref()) + 1) % THEME_ORDER.length];
+    const btn = document.getElementById("themeBtn");
+    if (!reduceMotion && document.startViewTransition && btn) {
+      const r = btn.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const vt = document.startViewTransition(() => applyThemePref(next));
+      vt.ready.then(() => {
+        document.documentElement.animate(
+          { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
+          { duration: 620, easing: "cubic-bezier(.22,1,.36,1)", pseudoElement: "::view-transition-new(root)" }
+        );
+      }).catch(() => {});
+    } else {
+      applyThemePref(next);
+    }
+    showToast("Tema: " + THEME_LABEL[next], "info");
+  }
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onSystemChange = function () { if (getThemePref() === "system") applyThemePref("system"); };
+    if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+    else if (mq.addListener) mq.addListener(onSystemChange);
+  }
+
+  // ============ STATUS DATABASE ============
+  function setDbStatus(state) {
+    const dot = document.getElementById("dbStatusDot");
+    const text = document.getElementById("dbStatusText");
+    const map = {
+      local:   ["", "Mode Simulasi (Lokal)"],
+      sync:    ["sync", "Sinkronisasi..."],
+      online:  ["online", "Terhubung ke Cloud"],
+      error:   ["error", "Gagal Sinkronisasi (Mode Lokal)"]
+    };
+    const m = map[state] || map.local;
+    dot.className = "db-dot" + (m[0] ? " " + m[0] : "");
+    text.textContent = m[1];
+  }
+
+  function scriptUrl() {
+    const url = localStorage.getItem(STORAGE_KEY_SCRIPT_URL);
+    return url && url.trim() !== "" ? url.trim() : "";
+  }
+
+  // ============ AMBIL DATA: CACHE DULU, LALU SINKRON SHEET ============
+  async function fetchFilesFromDB(manual) {
+    const url = scriptUrl();
+    const loading = document.getElementById("loadingIndicator");
+    const grid = document.getElementById("fileGrid");
+    const refreshBtn = document.getElementById("refreshBtn");
+    refreshBtn.classList.add("spinning");
+
+    if (!url) {
+      loadLocalData();
+      setDbStatus("local");
+      loading.classList.add("hidden");
+      grid.classList.remove("hidden");
+      renderFiles();
+      setTimeout(() => refreshBtn.classList.remove("spinning"), 350);
+      if (manual) showToast("Mode lokal: data dimuat dari perangkat ini.", "info");
+      return;
+    }
+
+    // Tampilkan cache lokal secara instan agar halaman langsung terisi.
+    const cache = localStorage.getItem(STORAGE_KEY_FILES);
+    if (cache) {
+      try { filesData = JSON.parse(cache); renderFiles(); } catch (e) {}
+    } else {
+      loading.classList.remove("hidden");
+      grid.classList.add("hidden");
+      document.getElementById("emptyState").classList.add("hidden");
+    }
+    setDbStatus("sync");
+
+    try {
+      const response = await fetch(url + "?action=read&t=" + new Date().getTime());
+      const result = await response.json();
+      if (result && Array.isArray(result.data)) {
+        filesData = result.data;
+        localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
+        setDbStatus("online");
+        if (manual) showToast("Data terbaru dimuat dari Google Sheet.", "success");
+      } else {
+        showToast("Format data Sheet tidak sesuai, memuat cadangan lokal.", "warning");
+        loadLocalData();
+        setDbStatus("online");
+      }
+    } catch (error) {
+      console.error("Gagal mengambil dari Google Sheet:", error);
+      showToast("Gagal terhubung ke Google Sheet. Menampilkan data lokal.", "error");
+      loadLocalData();
+      setDbStatus("error");
+    } finally {
+      loading.classList.add("hidden");
+      grid.classList.remove("hidden");
+      refreshBtn.classList.remove("spinning");
+      renderFiles();
+    }
+  }
+
+  function loadLocalData() {
+    const saved = localStorage.getItem(STORAGE_KEY_FILES);
+    if (saved) {
+      try { filesData = JSON.parse(saved); return; } catch (e) {}
+    }
+    filesData = defaultFiles.slice();
+    localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
+  }
+
+  // ============ UTIL ============
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  function highlight(text, query) {
+    const safe = escapeHtml(text);
+    if (!query) return safe;
+    const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return safe.replace(new RegExp("(" + pattern + ")", "gi"), "<mark>$1</mark>");
+  }
+
+  // Konversi link Google Drive agar bisa langsung unduh.
+  function getDirectDownloadUrl(url) {
+    if (!url) return "#";
+    const match = String(url).match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    return match ? "https://drive.google.com/uc?export=download&id=" + match[1] : url;
+  }
+
+  function copyLink(url) {
+    const done = () => showToast("Link unduhan berhasil disalin!", "success");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+    } else fallbackCopy(url, done);
+  }
+  function fallbackCopy(url, done) {
+    const temp = document.createElement("textarea");
+    temp.value = url;
+    temp.style.position = "fixed"; temp.style.opacity = "0";
+    document.body.appendChild(temp);
+    temp.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { showToast("Gagal menyalin link.", "error"); }
+    document.body.removeChild(temp);
+  }
+
+  // ============ CHIP KATEGORI ============
+  function renderChips() {
+    const wrap = document.getElementById("categoryChips");
+    const counts = { "Semua": filesData.length };
+    CATEGORIES.forEach(c => counts[c] = 0);
+    filesData.forEach(f => counts[normalizeCategory(f.category)]++);
+    // Morph: ingat posisi chip aktif lama, geser chip aktif baru dari sana.
+    const oldActive = wrap.querySelector(".chip.active");
+    const oldRect = oldActive ? oldActive.getBoundingClientRect() : null;
+    const oldCat = oldActive ? oldActive.getAttribute("data-cat") : null;
+    wrap.innerHTML = ["Semua"].concat(CATEGORIES).map(cat => {
+      const meta = CATEGORY_META[cat];
+      const active = selectedCategory === cat;
+      const pop = prevChipCounts && prevChipCounts[cat] !== counts[cat] ? " pop" : "";
+      return `<button type="button" class="chip${active ? " active" : ""}" data-cat="${escapeHtml(cat)}"
+        aria-pressed="${active}" onclick="selectCategory('${escapeHtml(cat)}')">
+        <svg class="icon" aria-hidden="true"><use href="#${meta.icon}"/></svg>${escapeHtml(cat)}
+        <span class="n${pop}">${counts[cat]}</span></button>`;
+    }).join("");
+    prevChipCounts = counts;
+    if (!reduceMotion && oldRect && oldCat !== selectedCategory) {
+      const newActive = wrap.querySelector(".chip.active");
+      if (newActive && newActive.animate) {
+        const nr = newActive.getBoundingClientRect();
+        const dx = oldRect.left - nr.left, dy = oldRect.top - nr.top;
+        const sx = oldRect.width / Math.max(nr.width, 1);
+        newActive.animate(
+          [{ transform: "translate(" + dx + "px," + dy + "px) scaleX(" + sx + ")" },
+           { transform: "translate(0,0) scaleX(1)" }],
+          { duration: 460, easing: "cubic-bezier(.22,1.36,.36,1)" }
+        );
+      }
+    }
+  }
+
+  function selectCategory(cat) {
+    selectedCategory = cat;
+    renderFiles();
+  }
+
+  // ============ RENDER DAFTAR FILE ============
+  function renderFiles() {
+    renderChips();
+    const grid = document.getElementById("fileGrid");
+    const emptyState = document.getElementById("emptyState");
+    const query = document.getElementById("searchInput").value.toLowerCase().trim();
+
+    // Urutan tampil mengikuti urutan data dari Sheet apa adanya.
+    const filtered = filesData.filter(item => {
+      const cat = normalizeCategory(item.category);
+      const matchCategory = selectedCategory === "Semua" || cat === selectedCategory;
+      const haystack = (String(item.title || "") + " " + String(item.description || "") + " " + cat).toLowerCase();
+      return matchCategory && (!query || haystack.includes(query));
+    });
+
+    // FLIP: ingat posisi kartu lama agar perpindahan terasa meluncur.
+    const oldRects = {};
+    if (!reduceMotion) {
+      grid.querySelectorAll(".card[data-id]").forEach(el => {
+        oldRects[el.getAttribute("data-id")] = el.getBoundingClientRect();
+      });
+    }
+
+    grid.className = "grid" + (viewMode === "list" ? " list" : "");
+    if (filtered.length === 0) {
+      grid.innerHTML = "";
+      if (document.getElementById("loadingIndicator").classList.contains("hidden")) {
+        emptyState.classList.remove("hidden");
+      }
+      return;
+    }
+    emptyState.classList.add("hidden");
+
+    grid.innerHTML = filtered.map((item, index) => {
+      const cat = normalizeCategory(item.category);
+      const meta = CATEGORY_META[cat];
+      const directUrl = getDirectDownloadUrl(item.url);
+      const delay = Math.min(index * 45, 360);
+      return `
+      <article class="card glass" data-id="${escapeHtml(item.id)}" style="animation-delay:${delay}ms">
+        <div class="card-top">
+          <span class="tile ${meta.cls}"><svg class="icon" aria-hidden="true"><use href="#${meta.icon}"/></svg></span>
+          <div class="badges">
+            <span class="badge ${meta.cls}"><svg class="icon" aria-hidden="true"><use href="#${meta.icon}"/></svg>${escapeHtml(cat)}</span>
+            ${item.size ? `<span class="badge">${escapeHtml(item.size)}</span>` : ""}
+          </div>
+        </div>
+        <div class="card-main">
+          <h3>${highlight(item.title || "Tanpa judul", query)}</h3>
+          <p>${highlight(item.description || "Tidak ada deskripsi tambahan.", query)}</p>
+        </div>
+        <div>
+          <div class="card-actions">
+            <a class="btn btn-accent" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" onclick="downloadFeedback(this)">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-download"/></svg>Unduh File
+              <span class="dl-progress" aria-hidden="true"></span>
+            </a>
+            <button class="mini-btn" type="button" title="Salin tautan" aria-label="Salin tautan ${escapeHtml(item.title || "")}"
+              onclick="copyLink('${escapeHtml(item.url || "")}')">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-copy"/></svg>
+            </button>
+          </div>
+          ${isAdmin ? `
+          <div class="admin-actions">
+            <button class="btn btn-edit" type="button" onclick="openFormModal('${escapeHtml(item.id)}')">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-edit"/></svg>Edit
+            </button>
+            <button class="btn btn-del" type="button" onclick="confirmDelete('${escapeHtml(item.id)}')">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-trash"/></svg>Hapus
+            </button>
+          </div>` : ""}
+        </div>
+      </article>`;
+    }).join("");
+
+    if (!reduceMotion) {
+      grid.querySelectorAll(".card[data-id]").forEach(el => {
+        const old = oldRects[el.getAttribute("data-id")];
+        if (!old || !el.animate) return;
+        const nr = el.getBoundingClientRect();
+        const dx = old.left - nr.left, dy = old.top - nr.top;
+        if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+        el.animate(
+          [{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "translate(0,0)" }],
+          { duration: 520, easing: "cubic-bezier(.22,1.2,.36,1)" }
+        );
+      });
+    }
+  }
+
+  function downloadFeedback(btn) {
+    btn.classList.remove("downloading");
+    void btn.offsetWidth;
+    btn.classList.add("downloading");
+    showToast("Menyiapkan unduhan...", "info");
+    setTimeout(() => btn.classList.remove("downloading"), 1100);
+  }
+
+  // ============ PENCARIAN & TAMPILAN ============
+  function onSearchInput() {
+    const input = document.getElementById("searchInput");
+    document.getElementById("searchClear").classList.toggle("hidden", input.value === "");
+    document.getElementById("searchSuggest").classList.toggle("hidden", input.value !== "");
+    renderFiles();
+  }
+  function onSearchFocus() {
+    if (document.getElementById("searchInput").value === "") {
+      document.getElementById("searchSuggest").classList.remove("hidden");
+    }
+  }
+  function onSearchBlur() {
+    setTimeout(() => document.getElementById("searchSuggest").classList.add("hidden"), 180);
+  }
+  function quickCategory(cat) {
+    selectedCategory = cat;
+    document.getElementById("searchSuggest").classList.add("hidden");
+    renderFiles();
+  }
+  function clearSearch() {
+    const input = document.getElementById("searchInput");
+    input.value = "";
+    document.getElementById("searchClear").classList.add("hidden");
+    renderFiles();
+    input.focus();
+  }
+  function resetFilters() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("searchClear").classList.add("hidden");
+    selectedCategory = "Semua";
+    renderFiles();
+  }
+  function setView(mode) {
+    viewMode = mode;
+    try { localStorage.setItem(VIEW_KEY, mode); } catch (e) {}
+    applyViewUI();
+    renderFiles();
+  }
+  function applyViewUI() {
+    const g = document.getElementById("viewGridBtn");
+    const l = document.getElementById("viewListBtn");
+    g.classList.toggle("active", viewMode === "grid");
+    l.classList.toggle("active", viewMode === "list");
+    g.setAttribute("aria-pressed", viewMode === "grid");
+    l.setAttribute("aria-pressed", viewMode === "list");
+  }
+
+  // ============ MODE ADMIN ============
+  function handleAdminClick() {
+    if (isAdmin) { logoutAdmin(); return; }
+    document.getElementById("adminPasswordInput").value = "";
+    openModal("loginModal");
+    setTimeout(() => document.getElementById("adminPasswordInput").focus(), 120);
+  }
+  function closeLoginModal() { closeModal("loginModal"); }
+
+  function submitAdminLogin(e) {
+    if (e) e.preventDefault();
+    const pass = document.getElementById("adminPasswordInput").value.trim();
+    if (!pass) { showToast("Masukkan password terlebih dahulu!", "warning"); return; }
+    if (pass === ADMIN_PASSWORD) {
+      isAdmin = true;
+      closeLoginModal();
+      updateAdminUI();
+      showToast("Mode Admin diaktifkan", "success");
+    } else {
+      showToast("Password Admin salah!", "error");
+    }
+  }
+
+  function logoutAdmin() {
+    isAdmin = false;
+    updateAdminUI();
+    showToast("Keluar dari Mode Admin", "info");
+  }
+
+  function updateAdminUI() {
+    document.getElementById("adminBanner").classList.toggle("hidden", !isAdmin);
+    document.getElementById("adminUrlSection").classList.toggle("hidden", !isAdmin);
+    const btn = document.getElementById("adminToggleBtn");
+    btn.classList.toggle("admin-on", isAdmin);
+    document.getElementById("adminIconUse").setAttribute("href", isAdmin ? "#ic-unlock" : "#ic-lock");
+    document.getElementById("adminLabel").textContent = isAdmin ? "Keluar" : "Admin";
+    btn.title = isAdmin ? "Keluar dari Mode Admin" : "Mode Admin";
+    renderFiles();
+  }
+
+  // ============ TAMBAH & EDIT FILE ============
+  function openFormModal(editId) {
+    const titleEl = document.getElementById("formModalTitle");
+    if (editId) {
+      const item = filesData.find(f => String(f.id) === String(editId));
+      if (!item) return;
+      titleEl.textContent = "Edit Data File";
+      document.getElementById("fileIdInput").value = item.id;
+      document.getElementById("fileTitleInput").value = item.title || "";
+      document.getElementById("fileCategoryInput").value = normalizeCategory(item.category);
+      document.getElementById("fileSizeInput").value = item.size || "";
+      document.getElementById("fileUrlInput").value = item.url || "";
+      document.getElementById("fileDescInput").value = item.description || "";
+    } else {
+      titleEl.textContent = "Tambah File Baru";
+      document.getElementById("fileForm").reset();
+      document.getElementById("fileIdInput").value = "";
+    }
+    openModal("formModal");
+    setTimeout(() => document.getElementById("fileTitleInput").focus(), 120);
+  }
+  function closeFormModal() { closeModal("formModal"); }
+
+  async function saveFile(e) {
+    e.preventDefault();
+    const idInput = document.getElementById("fileIdInput").value;
+    const isEdit = idInput !== "";
+    const fileObj = {
+      id: isEdit ? idInput : String(Date.now()),
+      title: document.getElementById("fileTitleInput").value.trim(),
+      category: normalizeCategory(document.getElementById("fileCategoryInput").value),
+      size: document.getElementById("fileSizeInput").value.trim() || "-",
+      url: document.getElementById("fileUrlInput").value.trim(),
+      description: document.getElementById("fileDescInput").value.trim()
+    };
+
+    const saveBtn = document.getElementById("saveFileBtn");
+    const originalText = saveBtn.innerHTML;
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = "Menyimpan...";
+
+    if (isEdit) {
+      const idx = filesData.findIndex(f => String(f.id) === String(idInput));
+      if (idx !== -1) filesData[idx] = fileObj;
+    } else {
+      filesData.unshift(fileObj);
+    }
+    localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
+
+    const url = scriptUrl();
+    if (url) {
+      try {
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: isEdit ? "edit" : "add", data: fileObj })
         });
+        showToast(isEdit ? "Perubahan disimpan ke Google Sheet!" : "File ditambahkan ke Google Sheet!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("Tersimpan di lokal, namun gagal sinkron ke Google Sheet.", "warning");
+      }
+    } else {
+      showToast(isEdit ? "Data file berhasil diperbarui!" : "File baru berhasil ditambahkan!", "success");
+    }
 
-        document.addEventListener("keydown", function(e) {
-            // Blokir F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C, Ctrl+U (View Source), dan Ctrl+S (Save)
-            if (
-                e.key === "F12" || e.keyCode === 123 ||
-                (e.ctrlKey && e.shiftKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) ||
-                (e.metaKey && e.altKey && ["I", "i", "J", "j", "C", "c"].includes(e.key)) ||
-                ((e.ctrlKey || e.metaKey) && ["U", "u", "S", "s"].includes(e.key))
-            ) {
-                e.preventDefault();
-                return false;
-            }
+    saveBtn.disabled = false;
+    saveBtn.innerHTML = originalText;
+    closeFormModal();
+    renderFiles();
+  }
+
+  // ============ HAPUS FILE ============
+  function confirmDelete(id) {
+    const item = filesData.find(f => String(f.id) === String(id));
+    if (!item) return;
+    deleteTargetId = id;
+    document.getElementById("deleteFileName").textContent =
+      '"' + item.title + '" akan dihapus dari daftar. Data yang dihapus tidak bisa dikembalikan.';
+    openModal("deleteModal");
+  }
+  function closeDeleteModal() {
+    deleteTargetId = null;
+    closeModal("deleteModal");
+  }
+
+  async function executeDelete() {
+    if (!deleteTargetId) return;
+    const idToDelete = deleteTargetId;
+    const btn = document.getElementById("confirmDeleteBtn");
+    btn.disabled = true;
+    btn.textContent = "Menghapus...";
+
+    filesData = filesData.filter(f => String(f.id) !== String(idToDelete));
+    localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
+
+    const url = scriptUrl();
+    if (url) {
+      try {
+        await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "delete", id: idToDelete })
         });
+        showToast("File dihapus dari Google Sheet!", "success");
+      } catch (err) {
+        console.error(err);
+        showToast("File dihapus secara lokal.", "warning");
+      }
+    } else {
+      showToast("File berhasil dihapus!", "success");
+    }
 
-        // --- STATE APLIKASI ---
-        let filesData = [];
-        let isAdmin = false;
-        let deleteTargetId = null;
-        const ADMIN_PASSWORD = String.fromCharCode(99, 111, 110, 102, 105, 108, 101);
-        const STORAGE_KEY_FILES = "fileportal_local_data";
-        const STORAGE_KEY_SCRIPT_URL = "fileportal_script_url";
+    btn.disabled = false;
+    btn.textContent = "Ya, Hapus";
+    closeDeleteModal();
+    renderFiles();
+  }
 
-        // Data Awal (Default) jika belum ada data sama sekali
-        const defaultFiles = [
-            {
-                id: "1710001",
-                title: "Template Laporan Keuangan Excel 2025",
-                category: "Dokumen",
-                size: "2.4 MB",
-                url: "https://docs.google.com/spreadsheets",
-                description: "Template pembukuan keuangan bulanan dan tahunan lengkap dengan rumus otomatis dan grafik."
-            },
-            {
-                id: "1710002",
-                title: "Installer Aplikasi Utility v2.1 (Windows)",
-                category: "Aplikasi",
-                size: "48.0 MB",
-                url: "https://drive.google.com/file/d/1B2M2Y8AsgTpgAmY7PhCfg/view?usp=sharing",
-                description: "Aplikasi pendukung produktivitas kerja untuk sistem operasi Windows 10 dan Windows 11 64-bit."
-            },
-            {
-                id: "1710003",
-                title: "Paket Aset Desain UI/UX & Ikon Vektor",
-                category: "Arsip",
-                size: "125 MB",
-                url: "https://drive.google.com/drive/my-drive",
-                description: "Kumpulan aset desain grafis berformat SVG, PNG, dan Figma siap pakai untuk proyek web dan mobile."
-            }
-        ];
+  // ============ KONFIGURASI GOOGLE SHEET (footer, khusus admin) ============
+  function saveConfig() {
+    const url = document.getElementById("scriptUrlInput").value.trim();
+    localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
+    if (url) {
+      showToast("URL Google Sheet disimpan! Memuat data...", "success");
+    } else {
+      showToast("Beralih ke Mode Simulasi Lokal", "info");
+      setDbStatus("local");
+    }
+    fetchFilesFromDB();
+  }
 
-        // --- INISIALISASI SAAT HALAMAN DIMUAT ---
-        window.onload = function() {
-            const savedUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || DEFAULT_SCRIPT_URL;
-            if (savedUrl) localStorage.setItem(STORAGE_KEY_SCRIPT_URL, savedUrl);
-            const urlInput = document.getElementById("scriptUrlInput");
-            if (urlInput) urlInput.value = savedUrl;
-            updateDbStatusUI();
-            fetchFilesFromDB();
-        };
+  function disconnectSheet() {
+    localStorage.removeItem(STORAGE_KEY_SCRIPT_URL);
+    document.getElementById("scriptUrlInput").value = "";
+    setDbStatus("local");
+    showToast("Koneksi Google Sheet diputuskan.", "info");
+    fetchFilesFromDB();
+  }
 
-        // --- UPDATE INDIKATOR STATUS DATABASE ---
-        function updateDbStatusUI() {
-            const scriptUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL);
-            const dot = document.getElementById("dbStatusDot");
-            const text = document.getElementById("dbStatusText");
+  // ============ MODAL & TOAST ============
+  function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
+  function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
+  ["loginModal", "formModal", "deleteModal"].forEach(id => {
+    document.getElementById(id).addEventListener("click", function (e) {
+      if (e.target === this) closeModal(id);
+    });
+  });
 
-            if (scriptUrl && scriptUrl.trim() !== "") {
-                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-                text.textContent = "Terhubung ke Clouds";
-            } else {
-                dot.className = "w-2 h-2 rounded-full bg-amber-500";
-                text.textContent = "Mode Simulasi (Lokal)";
-            }
-        }
+  let toastTimeout;
+  function showToast(message, type) {
+    type = type || "success";
+    const toast = document.getElementById("toast");
+    const icon = document.getElementById("toastIcon");
+    const use = document.getElementById("toastIconUse");
+    document.getElementById("toastMessage").textContent = message;
+    const map = {
+      success: ["ok", "ic-check"], error: ["err", "ic-alert"],
+      warning: ["warn", "ic-alert"], info: ["info", "ic-info"]
+    };
+    const m = map[type] || map.success;
+    icon.setAttribute("class", "icon " + m[0]);
+    use.setAttribute("href", "#" + m[1]);
+    toast.classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove("show"), 3200);
+  }
 
-        // --- MENGAMBIL DATA DARI GOOGLE SHEET ATAU LOCALSTORAGE ---
-        async function fetchFilesFromDB() {
-            const scriptUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL);
-            const loading = document.getElementById("loadingIndicator");
-            const grid = document.getElementById("fileGrid");
-            const refreshIcon = document.getElementById("refreshIcon");
-            const dot = document.getElementById("dbStatusDot");
-            const text = document.getElementById("dbStatusText");
+  // ============ SHORTCUT & HEADER MENYUSUT ============
+  document.addEventListener("keydown", function (e) {
+    const tag = (e.target && e.target.tagName) || "";
+    const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+      e.preventDefault();
+      document.getElementById("searchInput").focus();
+      document.getElementById("searchInput").select();
+    } else if (e.key === "/" && !typing) {
+      e.preventDefault();
+      document.getElementById("searchInput").focus();
+    } else if (e.key === "Escape") {
+      const open = ["loginModal", "formModal", "deleteModal"].filter(id =>
+        !document.getElementById(id).classList.contains("hidden"));
+      if (open.length) { open.forEach(closeModal); deleteTargetId = null; }
+      else if (document.getElementById("searchInput").value) clearSearch();
+    }
+  });
 
-            refreshIcon.classList.add("fa-spin");
+  let scrollTicking = false;
+  window.addEventListener("scroll", function () {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(function () {
+      document.getElementById("siteHeader").classList.toggle("shrunk", window.scrollY > 40);
+      document.querySelector(".wa-float").classList.toggle("awake", window.scrollY > 90);
+      if (!reduceMotion) {
+        document.querySelector(".aurora").style.setProperty("--ay", Math.min(window.scrollY * 0.03, 26) + "px");
+      }
+      scrollTicking = false;
+    });
+  }, { passive: true });
 
-            if (scriptUrl && scriptUrl.trim() !== "") {
-                // Tampilkan data cache lokal secara instan agar aplikasi langsung cepat terbuka
-                const savedCache = localStorage.getItem(STORAGE_KEY_FILES);
-                if (savedCache) {
-                    try {
-                        filesData = JSON.parse(savedCache);
-                        renderFiles();
-                    } catch (e) {}
-                } else {
-                    loading.classList.remove("hidden");
-                    grid.classList.add("hidden");
-                }
+  // ============ TILT 3D KARTU + PARALLAX AURORA (desktop) ============
+  if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const gridEl = document.getElementById("fileGrid");
+    let tiltCard = null, tiltRaf = null;
+    gridEl.addEventListener("pointermove", function (e) {
+      const card = e.target.closest(".card");
+      if (tiltCard && tiltCard !== card) resetTilt(tiltCard);
+      if (!card) { tiltCard = null; return; }
+      tiltCard = card;
+      if (tiltRaf) return;
+      tiltRaf = requestAnimationFrame(function () {
+        tiltRaf = null;
+        if (!tiltCard) return;
+        const r = tiltCard.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        tiltCard.classList.add("tilting");
+        tiltCard.style.transform =
+          "perspective(900px) translateY(-4px) rotateX(" + (-py * 5).toFixed(2) +
+          "deg) rotateY(" + (px * 6).toFixed(2) + "deg)";
+        tiltCard.style.setProperty("--ix", (px * 7).toFixed(1) + "px");
+        tiltCard.style.setProperty("--iy", (py * 7).toFixed(1) + "px");
+      });
+    });
+    gridEl.addEventListener("pointerleave", function () {
+      if (tiltCard) resetTilt(tiltCard);
+      tiltCard = null;
+    });
+    function resetTilt(card) {
+      card.classList.remove("tilting");
+      card.style.transform = "";
+      card.style.removeProperty("--ix");
+      card.style.removeProperty("--iy");
+    }
 
-                // Tampilkan status Sinkronisasi saat mencoba menghubungkan ke database
-                dot.className = "w-2 h-2 rounded-full bg-indigo-500 animate-ping";
-                text.textContent = "Sinkronisasi...";
+    let auroraRaf = null;
+    window.addEventListener("pointermove", function (e) {
+      if (auroraRaf) return;
+      auroraRaf = requestAnimationFrame(function () {
+        auroraRaf = null;
+        const nx = e.clientX / innerWidth - 0.5;
+        document.querySelector(".aurora").style.setProperty("--ax", (nx * -22).toFixed(1) + "px");
+      });
+    }, { passive: true });
+  }
 
-                try {
-                    const response = await fetch(scriptUrl + "?action=read&t=" + new Date().getTime());
-                    const result = await response.json();
-                    if (result && Array.isArray(result.data)) {
-                        filesData = result.data;
-                        localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
-                        updateDbStatusUI();
-                    } else {
-                        showToast("Format data Sheet tidak sesuai, memuat cadangan lokal.", "warning");
-                        loadLocalData();
-                        updateDbStatusUI();
-                    }
-                } catch (error) {
-                    console.error("Gagal mengambil dari Google Sheet:", error);
-                    showToast("Gagal terhubung ke Google Sheet. Menampilkan data lokal.", "error");
-                    loadLocalData();
-                    dot.className = "w-2 h-2 rounded-full bg-rose-500";
-                    text.textContent = "Gagal Sinkronisasi (Mode Lokal)";
-                } finally {
-                    loading.classList.add("hidden");
-                    grid.classList.remove("hidden");
-                    refreshIcon.classList.remove("fa-spin");
-                    renderFiles();
-                }
-            } else {
-                loadLocalData();
-                updateDbStatusUI();
-                setTimeout(() => refreshIcon.classList.remove("fa-spin"), 300);
-                renderFiles();
-            }
-        }
-
-        function loadLocalData() {
-            const saved = localStorage.getItem(STORAGE_KEY_FILES);
-            if (saved) {
-                try {
-                    filesData = JSON.parse(saved);
-                } catch (e) {
-                    filesData = [...defaultFiles];
-                }
-            } else {
-                filesData = [...defaultFiles];
-                localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
-            }
-        }
-
-        // --- KONVERSI LINK GOOGLE DRIVE AGAR BISA LANGSUNG UNDUH ---
-        function getDirectDownloadUrl(url) {
-            if (!url) return "#";
-            const driveRegex = /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/;
-            const match = url.match(driveRegex);
-            if (match && match[1]) {
-                return `https://drive.google.com/uc?export=download&id=${match[1]}`;
-            }
-            return url;
-        }
-
-        // --- MENDAPATKAN IKON & WARNA BERDASARKAN KATEGORI ---
-        function getCategoryBadge(category) {
-            switch (category) {
-                case "Dokumen":
-                case "Konfigurasi":
-                    return { icon: "fa-Sliders", iconAlt: "fa-file-code", bg: "bg-blue-50 text-blue-600 border-blue-200/80", iconBg: "bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm shadow-blue-200" };
-                case "Aplikasi":
-                    return { icon: "fa-cubes", iconAlt: "fa-cubes", bg: "bg-purple-50 text-purple-600 border-purple-200/80", iconBg: "bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white shadow-sm shadow-purple-200" };
-                case "Media":
-                    return { icon: "fa-circle-play", iconAlt: "fa-circle-play", bg: "bg-rose-50 text-rose-600 border-rose-200/80", iconBg: "bg-gradient-to-br from-rose-500 to-pink-600 text-white shadow-sm shadow-rose-200" };
-                case "Arsip":
-                case "Firmware":
-                    return { icon: "fa-microchip", iconAlt: "fa-microchip", bg: "bg-amber-50 text-amber-700 border-amber-200/80", iconBg: "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-sm shadow-amber-200" };
-                default:
-                    return { icon: "fa-file-lines", iconAlt: "fa-file-lines", bg: "bg-slate-100 text-slate-600 border-slate-200/80", iconBg: "bg-gradient-to-br from-slate-600 to-slate-700 text-white shadow-sm shadow-slate-200" };
-            }
-        }
-
-        // --- RENDER DAFTAR FILE KE LAYAR ---
-        function renderFiles() {
-            const grid = document.getElementById("fileGrid");
-            const emptyState = document.getElementById("emptyState");
-            const searchQuery = document.getElementById("searchInput").value.toLowerCase().trim();
-            const selectedCategory = document.getElementById("categoryFilter").value;
-
-            const filtered = filesData.filter(item => {
-                const title = String(item.title || "").toLowerCase();
-                const desc = String(item.description || "").toLowerCase();
-                const cat = String(item.category || "Lainnya");
-
-                const matchSearch = title.includes(searchQuery) || desc.includes(searchQuery);
-                const matchCategory = selectedCategory === "Semua" || cat === selectedCategory;
-                return matchSearch && matchCategory;
-            });
-
-            grid.innerHTML = "";
-
-            if (filtered.length === 0) {
-                emptyState.classList.remove("hidden");
-                return;
-            } else {
-                emptyState.classList.add("hidden");
-            }
-
-            filtered.forEach((item, index) => {
-                const badge = getCategoryBadge(item.category);
-                const directUrl = getDirectDownloadUrl(item.url);
-
-                const card = document.createElement("div");
-                card.style.animationDelay = `${Math.min(index * 50, 400)}ms`;
-                card.className = "file-card animate-card bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between group";
-
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-start justify-between gap-3 mb-3.5">
-                            <div class="w-11 h-11 rounded-2xl ${badge.iconBg} flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform duration-300">
-                                <i class="fa-solid ${badge.iconAlt}"></i>
-                            </div>
-                            <div class="flex items-center gap-1.5 flex-wrap justify-end">
-                                <span class="text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-lg border ${badge.bg}">
-                                    ${escapeHtml(item.category || 'Lainnya')}
-                                </span>
-                                ${item.size ? `<span class="text-[11px] sm:text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 border border-slate-200/60"><i class="fa-solid fa-hard-drive mr-1 text-[10px] text-slate-400"></i>${escapeHtml(item.size)}</span>` : ''}
-                            </div>
-                        </div>
-
-                        <h3 class="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors text-base sm:text-[17px] mb-1.5 line-clamp-2 leading-snug">${escapeHtml(item.title)}</h3>
-                        <p class="text-xs sm:text-[13px] text-slate-500 leading-relaxed mb-5 line-clamp-3">${escapeHtml(item.description || 'Tidak ada deskripsi tambahan.')}</p>
-                    </div>
-
-                    <div class="pt-3.5 border-t border-slate-100 flex flex-col gap-2">
-                        <!-- Tombol Aksi User (Unduh & Salin Link) -->
-                        <div class="flex items-center gap-2">
-                            <a href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" 
-                                class="btn-interactive flex-grow bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition flex items-center justify-center space-x-2 shadow-sm shadow-indigo-100">
-                                <i class="fa-solid fa-cloud-arrow-down"></i>
-                                <span>Unduh File</span>
-                            </a>
-                            <button onclick="copyLink('${escapeHtml(item.url)}')" title="Salin Tautan Asli"
-                                class="btn-interactive p-2.5 text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 border border-slate-200/60 rounded-xl transition shrink-0">
-                                <i class="fa-regular fa-copy"></i>
-                            </button>
-                            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" title="Buka Tautan di Tab Baru"
-                                class="btn-interactive p-2.5 text-slate-600 hover:text-indigo-600 bg-slate-100 hover:bg-indigo-50 border border-slate-200/60 rounded-xl transition shrink-0">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                            </a>
-                        </div>
-
-                        <!-- Tombol Aksi Admin (Edit & Hapus) -->
-                        ${isAdmin ? `
-                        <div class="flex items-center gap-2 pt-2.5 border-t border-dashed border-slate-200 mt-1">
-                            <button onclick="openFormModal('${escapeHtml(item.id)}')" class="btn-interactive w-1/2 py-2 px-3 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/60 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5">
-                                <i class="fa-solid fa-pen-to-square"></i>
-                                <span>Edit</span>
-                            </button>
-                            <button onclick="confirmDelete('${escapeHtml(item.id)}')" class="btn-interactive w-1/2 py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/60 rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5">
-                                <i class="fa-solid fa-trash"></i>
-                                <span>Hapus</span>
-                            </button>
-                        </div>
-                        ` : ''}
-                    </div>
-                `;
-
-                grid.appendChild(card);
-            });
-        }
-
-        // --- FUNGSI KEAMANAN TEKS HTML ---
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return "";
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        // --- SALIN LINK KE CLIPBOARD ---
-        function copyLink(url) {
-            const tempInput = document.createElement("textarea");
-            tempInput.value = url;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand("copy");
-            document.body.removeChild(tempInput);
-            showToast("Link unduhan berhasil disalin!", "success");
-        }
-
-        // --- MANAJEMEN MODE ADMIN ---
-        function handleAdminClick() {
-            if (isAdmin) {
-                logoutAdmin();
-            } else {
-                document.getElementById("adminPasswordInput").value = "";
-                document.getElementById("loginModal").classList.remove("hidden");
-                setTimeout(() => document.getElementById("adminPasswordInput").focus(), 100);
-            }
-        }
-
-        function closeLoginModal() {
-            document.getElementById("loginModal").classList.add("hidden");
-        }
-
-        function submitAdminLogin(e) {
-            if (e) e.preventDefault();
-            const inputEl = document.getElementById("adminPasswordInput");
-            const pass = (inputEl ? inputEl.value : "").trim();
-            if (!pass) {
-                showToast("Masukkan password terlebih dahulu!", "warning");
-                return;
-            }
-            if (pass === ADMIN_PASSWORD) {
-                isAdmin = true;
-                closeLoginModal();
-                updateAdminUI();
-                showToast("Mode Admin diaktifkan", "success");
-            } else {
-                showToast("Password Admin salah!", "error");
-            }
-        }
-
-        function logoutAdmin() {
-            isAdmin = false;
-            updateAdminUI();
-            showToast("Keluar dari Mode Admin", "info");
-        }
-
-        function updateAdminUI() {
-            const banner = document.getElementById("adminBanner");
-            const btn = document.getElementById("adminToggleBtn");
-            const icon = document.getElementById("adminIcon");
-            const adminUrlSection = document.getElementById("adminUrlSection");
-
-            if (isAdmin) {
-                banner.classList.remove("hidden");
-                if (adminUrlSection) adminUrlSection.classList.remove("hidden");
-                btn.className = "btn-interactive p-2.5 sm:p-3 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition flex items-center justify-center shadow-sm";
-                icon.className = "fa-solid fa-unlock text-indigo-200";
-            } else {
-                banner.classList.add("hidden");
-                if (adminUrlSection) adminUrlSection.classList.add("hidden");
-                btn.className = "btn-interactive p-2.5 sm:p-3 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100/90 hover:bg-slate-200/80 rounded-xl transition flex items-center justify-center border border-slate-200/60";
-                icon.className = "fa-solid fa-lock text-slate-500";
-            }
-            renderFiles();
-        }
-
-        // --- TAMBAH & EDIT FILE (CRUD) ---
-        function openFormModal(editId = null) {
-            const modal = document.getElementById("formModal");
-            const titleEl = document.getElementById("formModalTitle");
-
-            if (editId) {
-                const item = filesData.find(f => String(f.id) === String(editId));
-                if (!item) return;
-                titleEl.textContent = "Edit Data File";
-                document.getElementById("fileIdInput").value = item.id;
-                document.getElementById("fileTitleInput").value = item.title || "";
-                document.getElementById("fileCategoryInput").value = item.category || "Lainnya";
-                document.getElementById("fileSizeInput").value = item.size || "";
-                document.getElementById("fileUrlInput").value = item.url || "";
-                document.getElementById("fileDescInput").value = item.description || "";
-            } else {
-                titleEl.textContent = "Tambah File Baru";
-                document.getElementById("fileForm").reset();
-                document.getElementById("fileIdInput").value = "";
-            }
-
-            modal.classList.remove("hidden");
-        }
-
-        function closeFormModal() {
-            document.getElementById("formModal").classList.add("hidden");
-        }
-
-        async function saveFile(e) {
-            e.preventDefault();
-            const idInput = document.getElementById("fileIdInput").value;
-            const isEdit = idInput !== "";
-
-            const fileObj = {
-                id: isEdit ? idInput : String(Date.now()),
-                title: document.getElementById("fileTitleInput").value.trim(),
-                category: document.getElementById("fileCategoryInput").value,
-                size: document.getElementById("fileSizeInput").value.trim() || "-",
-                url: document.getElementById("fileUrlInput").value.trim(),
-                description: document.getElementById("fileDescInput").value.trim()
-            };
-
-            const saveBtn = document.getElementById("saveFileBtn");
-            const originalText = saveBtn.innerHTML;
-            saveBtn.disabled = true;
-            saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Menyimpan...</span>`;
-
-            if (isEdit) {
-                const idx = filesData.findIndex(f => String(f.id) === String(idInput));
-                if (idx !== -1) filesData[idx] = fileObj;
-            } else {
-                filesData.unshift(fileObj);
-            }
-            localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
-
-            const scriptUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL);
-            if (scriptUrl && scriptUrl.trim() !== "") {
-                try {
-                    await fetch(scriptUrl, {
-                        method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: isEdit ? "edit" : "add",
-                            data: fileObj
-                        })
-                    });
-                    showToast(isEdit ? "Perubahan disimpan ke Google Sheet!" : "File ditambahkan ke Google Sheet!", "success");
-                } catch (err) {
-                    console.error(err);
-                    showToast("Tersimpan di lokal, namun gagal sinkron ke Google Sheet.", "warning");
-                }
-            } else {
-                showToast(isEdit ? "Data file berhasil diperbarui!" : "File baru berhasil ditambahkan!", "success");
-            }
-
-            saveBtn.disabled = false;
-            saveBtn.innerHTML = originalText;
-            closeFormModal();
-            renderFiles();
-        }
-
-        // --- HAPUS FILE ---
-        function confirmDelete(id) {
-            const item = filesData.find(f => String(f.id) === String(id));
-            if (!item) return;
-            deleteTargetId = id;
-            document.getElementById("deleteFileName").textContent = `"${item.title}" akan dihapus dari daftar.`;
-            document.getElementById("deleteModal").classList.remove("hidden");
-        }
-
-        function closeDeleteModal() {
-            deleteTargetId = null;
-            document.getElementById("deleteModal").classList.add("hidden");
-        }
-
-        async function executeDelete() {
-            if (!deleteTargetId) return;
-            const idToDelete = deleteTargetId;
-            const btn = document.getElementById("confirmDeleteBtn");
-            btn.disabled = true;
-            btn.textContent = "Menghapus...";
-
-            filesData = filesData.filter(f => String(f.id) !== String(idToDelete));
-            localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
-
-            const scriptUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL);
-            if (scriptUrl && scriptUrl.trim() !== "") {
-                try {
-                    await fetch(scriptUrl, {
-                        method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({
-                            action: "delete",
-                            id: idToDelete
-                        })
-                    });
-                    showToast("File dihapus dari Google Sheet!", "success");
-                } catch (err) {
-                    console.error(err);
-                    showToast("File dihapus secara lokal.", "warning");
-                }
-            } else {
-                showToast("File berhasil dihapus!", "success");
-            }
-
-            btn.disabled = false;
-            btn.textContent = "Ya, Hapus";
-            closeDeleteModal();
-            renderFiles();
-        }
-
-        // --- KONFIGURASI GOOGLE SHEET ---
-        function openConfigModal() {
-            // Popup Pengaturan Database Google Sheet dinonaktifkan
-        }
-
-        function closeConfigModal() {
-            document.getElementById("configModal").classList.add("hidden");
-        }
-
-        function saveConfig() {
-            const url = document.getElementById("scriptUrlInput").value.trim();
-            localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
-            updateDbStatusUI();
-            closeConfigModal();
-            if (url) {
-                showToast("URL Google Sheet disimpan! Memuat data...", "success");
-                fetchFilesFromDB();
-            } else {
-                showToast("Beralih ke Mode Simulasi Lokal", "info");
-                fetchFilesFromDB();
-            }
-        }
-
-        function disconnectSheet() {
-            localStorage.removeItem(STORAGE_KEY_SCRIPT_URL);
-            document.getElementById("scriptUrlInput").value = "";
-            updateDbStatusUI();
-            closeConfigModal();
-            showToast("Koneksi Google Sheet diputuskan.", "info");
-            fetchFilesFromDB();
-        }
-
-        // --- TOAST NOTIFICATION ---
-        let toastTimeout;
-        function showToast(message, type = "success") {
-            const toast = document.getElementById("toast");
-            const msgEl = document.getElementById("toastMessage");
-            const iconEl = document.getElementById("toastIcon");
-
-            msgEl.textContent = message;
-
-            if (type === "success") {
-                iconEl.className = "fa-solid fa-circle-check text-emerald-400";
-            } else if (type === "error") {
-                iconEl.className = "fa-solid fa-circle-exclamation text-rose-400";
-            } else if (type === "warning") {
-                iconEl.className = "fa-solid fa-triangle-exclamation text-amber-400";
-            } else {
-                iconEl.className = "fa-solid fa-circle-info text-sky-400";
-            }
-
-            toast.classList.remove("translate-y-20", "opacity-0");
-
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add("translate-y-20", "opacity-0");
-            }, 3200);
-        }
-
-        // =====================================================================
-        // TEMPAT MENGISI LINK WEB APP GOOGLE APPS SCRIPT (ISI DI DALAM TANDA KUTIP)
-        // =====================================================================
-        const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYCIgDuBzJlLeCd3XEkvUejAtfJu7VmKbqJftOytGbBoAaipdbzNUEyijRZCX0P8Cd/exec";
-    </script>
+  // ============ INISIALISASI ============
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (/^(configfile|fileportal)_.*sort/i.test(k)) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+  applyThemePref(getThemePref());
+  applyViewUI();
+  window.onload = function () {
+    const savedUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || DEFAULT_SCRIPT_URL;
+    if (savedUrl) localStorage.setItem(STORAGE_KEY_SCRIPT_URL, savedUrl);
+    document.getElementById("scriptUrlInput").value = savedUrl || "";
+    setDbStatus(savedUrl ? "sync" : "local");
+    fetchFilesFromDB();
+  };
+</script>
 </body>
 </html>
