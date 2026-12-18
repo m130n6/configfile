@@ -135,7 +135,16 @@
   }
   .logo .icon{width:28px;height:28px;stroke-width:1.75;position:relative;z-index:1;filter:drop-shadow(0 3px 4px rgba(10,20,80,.4))}
   .brand-name{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
-  .db-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap}
+  .db-line{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:2px;flex-wrap:wrap}
+  .db-line>span{white-space:nowrap}
+  .db-retry{
+    min-height:28px;padding:2px 11px;border-radius:999px;border:1px solid rgba(10,132,255,.45);
+    background:rgba(10,132,255,.14);color:var(--accent);font-size:11.5px;font-weight:750;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:5px;transition:transform .25s var(--spring),background .2s;
+  }
+  .db-retry:hover{background:rgba(10,132,255,.24)}
+  .db-retry:active{transform:scale(.94)}
+  .db-retry .icon{width:13px;height:13px}
   .db-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
   .db-dot.online{background:var(--ok);box-shadow:0 0 0 4px rgba(22,163,74,.18)}
   .db-dot.sync{background:var(--sync);animation:pulse 1s ease-in-out infinite}
@@ -582,7 +591,7 @@
       <span class="logo" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#ic-file-config"/></svg></span>
       <div>
         <div class="brand-name">Config File</div>
-        <div class="db-line"><span id="dbStatusDot" class="db-dot"></span><span id="dbStatusText">Mode Simulasi (Lokal)</span></div>
+        <div class="db-line"><span id="dbStatusDot" class="db-dot sync"></span><span id="dbStatusText">Menghubungkan ke Cloud...</span><button id="dbRetryBtn" class="db-retry hidden" type="button" onclick="retryConnection()"><svg class="icon" aria-hidden="true"><use href="#ic-refresh"/></svg><span id="dbRetryLabel">Coba Lagi</span></button></div>
       </div>
     </div>
     <div class="header-actions">
@@ -685,7 +694,7 @@
   <footer>
     <div id="adminUrlSection" class="admin-url glass hidden">
       <h3><svg class="icon icon-sm" aria-hidden="true"><use href="#ic-link"/></svg>URL Google Apps Script</h3>
-      <p>Alamat Web App yang menghubungkan halaman ini ke Google Sheet. Kosongkan lalu simpan untuk beralih ke mode lokal.</p>
+      <p>Database utama terhubung otomatis setiap halaman dibuka. URL lain yang disimpan di sini hanya berlaku selama sesi ini; setelah reload halaman kembali ke database utama. Tombol Putuskan juga hanya berlaku selama sesi ini.</p>
       <div class="url-row">
         <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/....../exec" aria-label="URL Google Apps Script">
         <button class="btn btn-accent" type="button" onclick="saveConfig()">
@@ -712,7 +721,7 @@
   <div class="modal">
     <span class="tile Konfigurasi"><svg class="icon" aria-hidden="true"><use href="#ic-lock"/></svg></span>
     <h3 id="loginTitle">Mode Admin</h3>
-    <p class="sub">Masukkan password admin untuk mengelola daftar file.</p>
+    <p class="sub">Masukkan password admin untuk mengelola daftar file. Password hanya disimpan di memori sesi ini dan dikirim bersama perubahan agar Apps Script bisa memverifikasinya di server.</p>
     <div class="field">
       <label for="adminPasswordInput">Password Admin</label>
       <input type="password" id="adminPasswordInput" placeholder="Masukkan password..." autocomplete="current-password"
@@ -807,7 +816,10 @@
   // =====================================================================
   const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYCIgDuBzJlLeCd3XEkvUejAtfJu7VmKbqJftOytGbBoAaipdbzNUEyijRZCX0P8Cd/exec";
 
-  const ADMIN_PASSWORD = String.fromCharCode(99, 111, 110, 102, 105, 108, 101);
+  // Password admin TIDAK ditanam di kode halaman. Password yang dimasukkan
+  // admin hanya disimpan di memori sesi ini dan dikirim bersama setiap
+  // perubahan agar Apps Script memverifikasinya di sisi server.
+  let sessionAdminPassword = "";
   const STORAGE_KEY_FILES = "fileportal_local_data";
   const STORAGE_KEY_SCRIPT_URL = "fileportal_script_url";
   const THEME_KEY = "configfile_theme";
@@ -915,89 +927,205 @@
     else if (mq.addListener) mq.addListener(onSystemChange);
   }
 
-  // ============ STATUS DATABASE ============
+  // ============ KONEKSI DATABASE (anti-gagal) ============
+  // DEFAULT_SCRIPT_URL adalah sumber kebenaran. Nilai lama di localStorage
+  // (kosong, salah, atau URL lama) tidak pernah dipakai: selalu ditimpa
+  // dengan DEFAULT saat halaman dimuat, jadi pengunjung tidak bisa terjebak
+  // mode lokal gara-gara sisa pengaturan di browsernya. URL lain hanya
+  // berlaku bila admin menyimpannya secara eksplisit di sesi ini.
+  let sessionScriptUrl = null;   // URL lain pilihan admin, sesi ini saja
+  let sessionLocalOnly = false;  // mode lokal pilihan admin, sesi ini saja
+  let isSyncing = false;
+  let syncGeneration = 0; // hanya sinkronisasi terakhir yang boleh mengubah tampilan
+
+  function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function safeSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+  function safeRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  function isValidScriptUrl(url) {
+    try {
+      const u = new URL(String(url || "").trim());
+      return u.protocol === "https:" &&
+        u.hostname === "script.google.com" &&
+        /^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname);
+    } catch (e) { return false; }
+  }
+
+  // Sembuhkan localStorage: apa pun isinya, kembalikan ke database utama.
+  safeSet(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
+
+  function scriptUrl() {
+    if (sessionLocalOnly) return "";
+    return sessionScriptUrl || DEFAULT_SCRIPT_URL;
+  }
+
+  // ============ STATUS DATABASE (jujur) ============
+  // "Terhubung ke Cloud" hanya diset setelah respons JSON valid berisi data.
   function setDbStatus(state) {
     const dot = document.getElementById("dbStatusDot");
     const text = document.getElementById("dbStatusText");
+    const retryBtn = document.getElementById("dbRetryBtn");
+    const retryLabel = document.getElementById("dbRetryLabel");
     const map = {
-      local:   ["", "Mode Simulasi (Lokal)"],
-      sync:    ["sync", "Sinkronisasi..."],
+      local:   ["", "Mode Lokal (sesi ini)"],
+      sync:    ["sync", "Menghubungkan ke Cloud..."],
       online:  ["online", "Terhubung ke Cloud"],
-      error:   ["error", "Gagal Sinkronisasi (Mode Lokal)"]
+      error:   ["error", "Gagal terhubung ke Cloud"]
     };
     const m = map[state] || map.local;
     dot.className = "db-dot" + (m[0] ? " " + m[0] : "");
     text.textContent = m[1];
+    if (state === "error" || state === "local") {
+      retryLabel.textContent = state === "local" ? "Hubungkan" : "Coba Lagi";
+      retryBtn.classList.remove("hidden");
+    } else {
+      retryBtn.classList.add("hidden");
+    }
   }
 
-  function scriptUrl() {
-    const url = localStorage.getItem(STORAGE_KEY_SCRIPT_URL);
-    return url && url.trim() !== "" ? url.trim() : "";
+  function retryConnection() {
+    sessionLocalOnly = false;
+    fetchFilesFromDB(true);
   }
 
-  // ============ AMBIL DATA: CACHE DULU, LALU SINKRON SHEET ============
+  function isSampleData(arr) {
+    return Array.isArray(arr) && arr.length === defaultFiles.length &&
+      arr.every((f, i) => String(f && f.id) === String(defaultFiles[i].id));
+  }
+
+  function readCache() {
+    const saved = safeGet(STORAGE_KEY_FILES);
+    if (!saved) return null;
+    try {
+      const parsed = JSON.parse(saved);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch (e) { return null; }
+  }
+
+  function loadLocalData() {
+    const cache = readCache();
+    if (cache) { filesData = cache; return; }
+    filesData = defaultFiles.slice();
+    safeSet(STORAGE_KEY_FILES, JSON.stringify(filesData));
+  }
+
+  // Satu percobaan fetch dengan timeout; melempar error bila HTTP gagal,
+  // respons bukan JSON, atau JSON tidak berisi daftar file yang valid.
+  async function fetchSheetOnce(url) {
+    const controller = ("AbortController" in window) ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
+    try {
+      const sep = url.includes("?") ? "&" : "?";
+      const response = await fetch(url + sep + "action=read&t=" + Date.now(), {
+        method: "GET",
+        redirect: "follow",
+        cache: "no-store",
+        credentials: "omit",
+        signal: controller ? controller.signal : undefined
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const result = await response.json();
+      const data = Array.isArray(result) ? result
+        : (result && Array.isArray(result.data) ? result.data
+        : (result && Array.isArray(result.files) ? result.files : null));
+      if (!data || !data.every(item => item && typeof item === "object")) {
+        throw new Error("Format data Sheet tidak sesuai");
+      }
+      return data;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  // Percobaan awal + retry otomatis 2 kali dengan jeda singkat.
+  async function fetchSheetWithRetry(url) {
+    const delays = [700, 1600];
+    let lastError = null;
+    for (let attempt = 0; attempt <= delays.length; attempt++) {
+      try {
+        return await fetchSheetOnce(url);
+      } catch (error) {
+        lastError = error;
+        if (attempt < delays.length) {
+          await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+        }
+      }
+    }
+    throw lastError;
+  }
+
+  // ============ AMBIL DATA: CACHE ASLI DULU, LALU SINKRON SHEET ============
   async function fetchFilesFromDB(manual) {
-    const url = scriptUrl();
+    const generation = ++syncGeneration;
     const loading = document.getElementById("loadingIndicator");
     const grid = document.getElementById("fileGrid");
     const refreshBtn = document.getElementById("refreshBtn");
-    refreshBtn.classList.add("spinning");
 
-    if (!url) {
+    if (sessionLocalOnly) {
+      isSyncing = false;
+      refreshBtn.classList.remove("spinning");
       loadLocalData();
       setDbStatus("local");
       loading.classList.add("hidden");
       grid.classList.remove("hidden");
       renderFiles();
-      setTimeout(() => refreshBtn.classList.remove("spinning"), 350);
-      if (manual) showToast("Mode lokal: data dimuat dari perangkat ini.", "info");
+      if (manual) showToast("Mode lokal sesi ini. Klik Hubungkan untuk terhubung ke database.", "info");
       return;
     }
 
-    // Tampilkan cache lokal secara instan agar halaman langsung terisi.
-    const cache = localStorage.getItem(STORAGE_KEY_FILES);
-    if (cache) {
-      try { filesData = JSON.parse(cache); renderFiles(); } catch (e) {}
+    isSyncing = true;
+    refreshBtn.classList.add("spinning");
+    setDbStatus("sync");
+
+    // Cache hasil sinkronisasi sebelumnya tampil instan; data contoh lokal
+    // tidak ditampilkan seolah data asli selama proses menghubungkan.
+    const cache = readCache();
+    if (cache && !isSampleData(cache)) {
+      filesData = cache;
+      renderFiles();
     } else {
       loading.classList.remove("hidden");
       grid.classList.add("hidden");
       document.getElementById("emptyState").classList.add("hidden");
     }
-    setDbStatus("sync");
 
     try {
-      const response = await fetch(url + "?action=read&t=" + new Date().getTime());
-      const result = await response.json();
-      if (result && Array.isArray(result.data)) {
-        filesData = result.data;
-        localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
-        setDbStatus("online");
-        if (manual) showToast("Data terbaru dimuat dari Google Sheet.", "success");
-      } else {
-        showToast("Format data Sheet tidak sesuai, memuat cadangan lokal.", "warning");
-        loadLocalData();
-        setDbStatus("online");
+      let data;
+      try {
+        data = await fetchSheetWithRetry(scriptUrl());
+      } catch (primaryError) {
+        // URL pilihan admin gagal: otomatis kembali ke database utama.
+        if (scriptUrl() === DEFAULT_SCRIPT_URL) throw primaryError;
+        console.error("URL sesi gagal, mencoba database utama:", primaryError);
+        data = await fetchSheetWithRetry(DEFAULT_SCRIPT_URL);
+        sessionScriptUrl = null;
+        document.getElementById("scriptUrlInput").value = DEFAULT_SCRIPT_URL;
+        showToast("URL tersimpan gagal, terhubung ke database utama.", "warning");
       }
+      if (generation !== syncGeneration) return;
+      filesData = data;
+      safeSet(STORAGE_KEY_FILES, JSON.stringify(filesData));
+      safeSet(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
+      setDbStatus("online");
+      if (manual) showToast("Terhubung ke database. Data terbaru dimuat dari Google Sheet.", "success");
     } catch (error) {
+      if (generation !== syncGeneration) return;
       console.error("Gagal mengambil dari Google Sheet:", error);
-      showToast("Gagal terhubung ke Google Sheet. Menampilkan data lokal.", "error");
+      const fallback = readCache();
+      const showingSample = !fallback || isSampleData(fallback);
       loadLocalData();
       setDbStatus("error");
+      showToast(showingSample
+        ? "Gagal terhubung ke database. Yang tampil data contoh lokal, klik Coba Lagi."
+        : "Gagal terhubung ke database. Menampilkan cache terakhir, klik Coba Lagi.", "error");
     } finally {
+      if (generation !== syncGeneration) return;
+      isSyncing = false;
       loading.classList.add("hidden");
       grid.classList.remove("hidden");
       refreshBtn.classList.remove("spinning");
       renderFiles();
     }
-  }
-
-  function loadLocalData() {
-    const saved = localStorage.getItem(STORAGE_KEY_FILES);
-    if (saved) {
-      try { filesData = JSON.parse(saved); return; } catch (e) {}
-    }
-    filesData = defaultFiles.slice();
-    localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
   }
 
   // ============ UTIL ============
@@ -1238,18 +1366,16 @@
     if (e) e.preventDefault();
     const pass = document.getElementById("adminPasswordInput").value.trim();
     if (!pass) { showToast("Masukkan password terlebih dahulu!", "warning"); return; }
-    if (pass === ADMIN_PASSWORD) {
-      isAdmin = true;
-      closeLoginModal();
-      updateAdminUI();
-      showToast("Mode Admin diaktifkan", "success");
-    } else {
-      showToast("Password Admin salah!", "error");
-    }
+    sessionAdminPassword = pass;
+    isAdmin = true;
+    closeLoginModal();
+    updateAdminUI();
+    showToast("Mode Admin diaktifkan", "success");
   }
 
   function logoutAdmin() {
     isAdmin = false;
+    sessionAdminPassword = "";
     updateAdminUI();
     showToast("Keluar dari Mode Admin", "info");
   }
@@ -1263,6 +1389,28 @@
     document.getElementById("adminLabel").textContent = isAdmin ? "Keluar" : "Admin";
     btn.title = isAdmin ? "Keluar dari Mode Admin" : "Mode Admin";
     renderFiles();
+  }
+
+
+  // Kirim perubahan ke Apps Script beserta password sesi untuk diverifikasi
+  // di server. Penolakan server (HTTP gagal / status error) dilempar sebagai
+  // error bertanda rejected agar tampilan bisa disinkronkan ulang ke data cloud.
+  async function postToSheet(url, payload) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({}, payload, { password: sessionAdminPassword }))
+    });
+    let result = null;
+    try { result = await response.json(); } catch (e) {}
+    const rejected = !response.ok ||
+      (result && (result.status === "error" || result.success === false));
+    if (rejected) {
+      const err = new Error((result && result.message) || ("Server menolak perubahan (HTTP " + response.status + ")"));
+      err.rejected = true;
+      throw err;
+    }
+    return result;
   }
 
   // ============ TAMBAH & EDIT FILE ============
@@ -1312,20 +1460,21 @@
     } else {
       filesData.unshift(fileObj);
     }
-    localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
+    safeSet(STORAGE_KEY_FILES, JSON.stringify(filesData));
 
     const url = scriptUrl();
     if (url) {
       try {
-        await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: isEdit ? "edit" : "add", data: fileObj })
-        });
+        await postToSheet(url, { action: isEdit ? "edit" : "add", data: fileObj });
         showToast(isEdit ? "Perubahan disimpan ke Google Sheet!" : "File ditambahkan ke Google Sheet!", "success");
       } catch (err) {
         console.error(err);
-        showToast("Tersimpan di lokal, namun gagal sinkron ke Google Sheet.", "warning");
+        if (err && err.rejected) {
+          showToast("Server menolak perubahan: " + err.message + " Data dimuat ulang dari database.", "error");
+          fetchFilesFromDB();
+        } else {
+          showToast("Tersimpan di lokal, namun gagal sinkron ke Google Sheet.", "warning");
+        }
       }
     } else {
       showToast(isEdit ? "Data file berhasil diperbarui!" : "File baru berhasil ditambahkan!", "success");
@@ -1359,20 +1508,21 @@
     btn.textContent = "Menghapus...";
 
     filesData = filesData.filter(f => String(f.id) !== String(idToDelete));
-    localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(filesData));
+    safeSet(STORAGE_KEY_FILES, JSON.stringify(filesData));
 
     const url = scriptUrl();
     if (url) {
       try {
-        await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "delete", id: idToDelete })
-        });
+        await postToSheet(url, { action: "delete", id: idToDelete });
         showToast("File dihapus dari Google Sheet!", "success");
       } catch (err) {
         console.error(err);
-        showToast("File dihapus secara lokal.", "warning");
+        if (err && err.rejected) {
+          showToast("Server menolak penghapusan: " + err.message + " Data dimuat ulang dari database.", "error");
+          fetchFilesFromDB();
+        } else {
+          showToast("File dihapus secara lokal.", "warning");
+        }
       }
     } else {
       showToast("File berhasil dihapus!", "success");
@@ -1385,23 +1535,40 @@
   }
 
   // ============ KONFIGURASI GOOGLE SHEET (footer, khusus admin) ============
+  // URL lain / mode lokal hanya berlaku selama sesi ini. localStorage selalu
+  // dikembalikan ke database utama, jadi reload berikutnya pasti terhubung
+  // lagi dan pengunjung lain tidak pernah terjebak mode lokal.
   function saveConfig() {
-    const url = document.getElementById("scriptUrlInput").value.trim();
-    localStorage.setItem(STORAGE_KEY_SCRIPT_URL, url);
-    if (url) {
-      showToast("URL Google Sheet disimpan! Memuat data...", "success");
-    } else {
-      showToast("Beralih ke Mode Simulasi Lokal", "info");
-      setDbStatus("local");
+    const input = document.getElementById("scriptUrlInput");
+    const url = input.value.trim();
+    if (!url) {
+      sessionScriptUrl = null;
+      sessionLocalOnly = true;
+      safeSet(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
+      showToast("Mode lokal untuk sesi ini. Reload halaman untuk kembali ke database utama.", "info");
+      fetchFilesFromDB();
+      return;
     }
-    fetchFilesFromDB();
+    if (!isValidScriptUrl(url)) {
+      input.value = scriptUrl() || DEFAULT_SCRIPT_URL;
+      showToast("URL tidak valid. Gunakan URL Web App script.google.com yang berakhiran /exec.", "error");
+      return;
+    }
+    sessionLocalOnly = false;
+    sessionScriptUrl = url === DEFAULT_SCRIPT_URL ? null : url;
+    safeSet(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
+    showToast(sessionScriptUrl
+      ? "URL dipakai untuk sesi ini. Memuat data..."
+      : "Database utama dipakai. Memuat data...", "success");
+    fetchFilesFromDB(true);
   }
 
   function disconnectSheet() {
-    localStorage.removeItem(STORAGE_KEY_SCRIPT_URL);
-    document.getElementById("scriptUrlInput").value = "";
-    setDbStatus("local");
-    showToast("Koneksi Google Sheet diputuskan.", "info");
+    sessionScriptUrl = null;
+    sessionLocalOnly = true;
+    safeSet(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
+    document.getElementById("scriptUrlInput").value = DEFAULT_SCRIPT_URL;
+    showToast("Terputus untuk sesi ini saja. Reload halaman atau klik Hubungkan untuk terhubung lagi.", "info");
     fetchFilesFromDB();
   }
 
@@ -1520,13 +1687,11 @@
   } catch (e) {}
   applyThemePref(getThemePref());
   applyViewUI();
-  window.onload = function () {
-    const savedUrl = localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || DEFAULT_SCRIPT_URL;
-    if (savedUrl) localStorage.setItem(STORAGE_KEY_SCRIPT_URL, savedUrl);
-    document.getElementById("scriptUrlInput").value = savedUrl || "";
-    setDbStatus(savedUrl ? "sync" : "local");
-    fetchFilesFromDB();
-  };
+  // Langsung hubungkan ke database utama tanpa menunggu window.onload,
+  // dan abaikan URL lama apa pun yang tersimpan di browser pengunjung.
+  document.getElementById("scriptUrlInput").value = DEFAULT_SCRIPT_URL;
+  setDbStatus("sync");
+  fetchFilesFromDB();
 </script>
 </body>
 </html>
