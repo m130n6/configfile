@@ -5,6 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="themeColorMeta" content="#dbeafe">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://script.google.com">
+<link rel="dns-prefetch" href="https://script.googleusercontent.com">
+<script>
+  // =====================================================================
+  // TEMPAT MENGISI LINK WEB APP GOOGLE APPS SCRIPT (ISI DI DALAM TANDA KUTIP)
+  // Fetch data dimulai di sini, di <head>, sebelum body selesai digambar,
+  // supaya latensi server Google (~4 detik) berjalan paralel dengan render
+  // halaman. Aplikasi utama memakai promise ini, tidak fetch dua kali.
+  // =====================================================================
+  window.__CONFIGFILE_DEFAULT_URL = "https://script.google.com/macros/s/AKfycbzYCIgDuBzJlLeCd3XEkvUejAtfJu7VmKbqJftOytGbBoAaipdbzNUEyijRZCX0P8Cd/exec";
+  window.__configFilePerf = {
+    headFetchStart: (window.performance ? performance.now() : Date.now()),
+    earlyFetchReused: false, cacheRenderMs: null, cacheCount: 0, syncTotalMs: null
+  };
+  window.__earlySheetSync = (async function () {
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+    try {
+      var response = await fetch(window.__CONFIGFILE_DEFAULT_URL + "?action=read&t=" + Date.now(), {
+        method: "GET", redirect: "follow", cache: "no-store", credentials: "omit",
+        priority: "high", signal: controller ? controller.signal : undefined
+      });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      var result = await response.json();
+      var data = Array.isArray(result) ? result
+        : (result && Array.isArray(result.data) ? result.data
+        : (result && Array.isArray(result.files) ? result.files : null));
+      if (!data || !data.every(function (item) { return item && typeof item === "object"; })) {
+        throw new Error("Format data Sheet tidak sesuai");
+      }
+      if (window.performance) window.__configFilePerf.headFetchDone = performance.now();
+      return data;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  })();
+  window.__earlySheetSync.catch(function () {}); // error ditangani aplikasi utama
+</script>
 <title>Config File — Unduhan Teknisi</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%230a84ff'/%3E%3Cstop offset='1' stop-color='%235e5ce6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h13l9 9v31H22z'/%3E%3Cpath d='M35 12v9h9'/%3E%3Cpath d='M28 34h12M28 43h12'/%3E%3C/g%3E%3Ccircle cx='32' cy='34' r='3' fill='%23fff'/%3E%3Ccircle cx='38' cy='43' r='3' fill='%23fff'/%3E%3C/svg%3E">
 <script>
@@ -254,11 +294,11 @@
   .card{
     border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:0;
     transition:transform .35s var(--spring),box-shadow .3s;
-    animation:cardIn .55s var(--spring) both;
   }
-  .card{transform-style:preserve-3d;will-change:transform}
+  .card.card-in{animation:cardIn .5s var(--spring) both}
+  .card{transform-style:preserve-3d}
   .card:hover{transform:translateY(-4px)}
-  .card.tilting{transition:box-shadow .3s}
+  .card.tilting{transition:box-shadow .3s;will-change:transform}
   .card .tile{transition:transform .35s var(--spring)}
   .card:hover .tile{transform:translate3d(var(--ix,0px),var(--iy,0px),26px) scale(1.07) rotate(-2deg)}
   .card:active{transform:scale(.992)}
@@ -591,7 +631,7 @@
       <span class="logo" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#ic-file-config"/></svg></span>
       <div>
         <div class="brand-name">Config File</div>
-        <div class="db-line"><span id="dbStatusDot" class="db-dot sync"></span><span id="dbStatusText">Menghubungkan ke Cloud...</span><button id="dbRetryBtn" class="db-retry hidden" type="button" onclick="retryConnection()"><svg class="icon" aria-hidden="true"><use href="#ic-refresh"/></svg><span id="dbRetryLabel">Coba Lagi</span></button></div>
+        <div class="db-line"><span id="dbStatusDot" class="db-dot sync"></span><span id="dbStatusText">Sinkronisasi...</span><button id="dbRetryBtn" class="db-retry hidden" type="button" onclick="retryConnection()"><svg class="icon" aria-hidden="true"><use href="#ic-refresh"/></svg><span id="dbRetryLabel">Coba Lagi</span></button></div>
       </div>
     </div>
     <div class="header-actions">
@@ -811,10 +851,10 @@
     ) { e.preventDefault(); return false; }
   });
 
-  // =====================================================================
-  // TEMPAT MENGISI LINK WEB APP GOOGLE APPS SCRIPT (ISI DI DALAM TANDA KUTIP)
-  // =====================================================================
-  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYCIgDuBzJlLeCd3XEkvUejAtfJu7VmKbqJftOytGbBoAaipdbzNUEyijRZCX0P8Cd/exec";
+  // Link Web App Google Apps Script diisi satu kali di <head> (agar fetch
+  // bisa dimulai sebelum body digambar); nilai di bawah hanya cadangan.
+  const DEFAULT_SCRIPT_URL = window.__CONFIGFILE_DEFAULT_URL ||
+    "https://script.google.com/macros/s/AKfycbzYCIgDuBzJlLeCd3XEkvUejAtfJu7VmKbqJftOytGbBoAaipdbzNUEyijRZCX0P8Cd/exec";
 
   // Password admin TIDAK ditanam di kode halaman. Password yang dimasukkan
   // admin hanya disimpan di memori sesi ini dan dikirim bersama setiap
@@ -822,6 +862,7 @@
   let sessionAdminPassword = "";
   const STORAGE_KEY_FILES = "fileportal_local_data";
   const STORAGE_KEY_SCRIPT_URL = "fileportal_script_url";
+  const STORAGE_KEY_CACHE_TS = "fileportal_cache_ts";
   const THEME_KEY = "configfile_theme";
   const VIEW_KEY = "configfile_view";
 
@@ -937,6 +978,9 @@
   let sessionLocalOnly = false;  // mode lokal pilihan admin, sesi ini saja
   let isSyncing = false;
   let syncGeneration = 0; // hanya sinkronisasi terakhir yang boleh mengubah tampilan
+  let pendingWrites = 0;        // perubahan admin yang sedang dikirim ke Sheet
+  let writeNeedsReconcile = false; // server menolak / data baca tertahan antrean tulis
+  let writeQueue = Promise.resolve(); // tulis berurutan agar Sheet tidak balapan
 
   function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function safeSet(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
@@ -967,14 +1011,20 @@
     const retryBtn = document.getElementById("dbRetryBtn");
     const retryLabel = document.getElementById("dbRetryLabel");
     const map = {
-      local:   ["", "Mode Lokal (sesi ini)"],
-      sync:    ["sync", "Menghubungkan ke Cloud..."],
-      online:  ["online", "Terhubung ke Cloud"],
-      error:   ["error", "Gagal terhubung ke Cloud"]
+      local:        ["", "Mode Lokal (sesi ini)"],
+      sync:         ["sync", "Menghubungkan ke Cloud..."],
+      "sync-cache": ["sync", "Sinkronisasi..."],
+      online:       ["online", "Terhubung ke Cloud"],
+      error:        ["error", "Gagal terhubung ke Cloud"]
     };
     const m = map[state] || map.local;
     dot.className = "db-dot" + (m[0] ? " " + m[0] : "");
     text.textContent = m[1];
+    const ts = Number(safeGet(STORAGE_KEY_CACHE_TS) || 0);
+    text.title = ts
+      ? "Sinkron terakhir: " + new Date(ts).toLocaleString("id-ID",
+          { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      : "";
     if (state === "error" || state === "local") {
       retryLabel.textContent = state === "local" ? "Hubungkan" : "Coba Lagi";
       retryBtn.classList.remove("hidden");
@@ -1021,6 +1071,7 @@
         redirect: "follow",
         cache: "no-store",
         credentials: "omit",
+        priority: "high",
         signal: controller ? controller.signal : undefined
       });
       if (!response.ok) throw new Error("HTTP " + response.status);
@@ -1037,24 +1088,55 @@
     }
   }
 
-  // Percobaan awal + retry otomatis 2 kali dengan jeda singkat.
-  async function fetchSheetWithRetry(url) {
-    const delays = [700, 1600];
+  // Promise fetch dari <head> hanya dipakai sekali, untuk muatan awal
+  // database utama. Refresh manual / Coba Lagi selalu fetch segar.
+  let earlySyncConsumed = false;
+  function takeEarlySync(url) {
+    if (earlySyncConsumed || url !== DEFAULT_SCRIPT_URL || !window.__earlySheetSync) return null;
+    earlySyncConsumed = true;
+    if (window.__configFilePerf) window.__configFilePerf.earlyFetchReused = true;
+    return window.__earlySheetSync;
+  }
+
+  function dataSignature(data) {
+    try { return JSON.stringify(data); } catch (e) { return null; }
+  }
+
+  // Jalur sukses = satu request saja. Retry (maks. 2x, jeda pendek) hanya
+  // berjalan bila request sebelumnya benar-benar gagal.
+  async function fetchSheetWithRetry(url, useEarly) {
+    const delays = [400, 1000];
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     let lastError = null;
+    if (useEarly) {
+      const early = takeEarlySync(url);
+      if (early) {
+        try { return await early; } catch (error) { lastError = error; }
+      }
+    }
+    if (lastError) {
+      for (let i = 0; i < delays.length; i++) {
+        await sleep(delays[i]);
+        try { return await fetchSheetOnce(url); } catch (error) { lastError = error; }
+      }
+      throw lastError;
+    }
     for (let attempt = 0; attempt <= delays.length; attempt++) {
       try {
         return await fetchSheetOnce(url);
       } catch (error) {
         lastError = error;
-        if (attempt < delays.length) {
-          await new Promise(resolve => setTimeout(resolve, delays[attempt]));
-        }
+        if (attempt < delays.length) await sleep(delays[attempt]);
       }
     }
     throw lastError;
   }
 
-  // ============ AMBIL DATA: CACHE ASLI DULU, LALU SINKRON SHEET ============
+  // ============ AMBIL DATA: CACHE DULU (SEKETIKA), SINKRON DI LATAR ============
+  // Stale-while-revalidate: cache hasil sinkronisasi sebelumnya digambar
+  // seketika tanpa skeleton, fetch latar (sudah dimulai di <head>) berjalan
+  // paralel, dan tampilan hanya digambar ulang bila data benar-benar
+  // berubah — scroll, pencarian, dan filter user tidak diganggu.
   async function fetchFilesFromDB(manual) {
     const generation = ++syncGeneration;
     const loading = document.getElementById("loadingIndicator");
@@ -1068,22 +1150,36 @@
       setDbStatus("local");
       loading.classList.add("hidden");
       grid.classList.remove("hidden");
-      renderFiles();
+      renderFiles({ animate: false, flip: false });
       if (manual) showToast("Mode lokal sesi ini. Klik Hubungkan untuk terhubung ke database.", "info");
       return;
     }
 
     isSyncing = true;
     refreshBtn.classList.add("spinning");
-    setDbStatus("sync");
 
-    // Cache hasil sinkronisasi sebelumnya tampil instan; data contoh lokal
-    // tidak ditampilkan seolah data asli selama proses menghubungkan.
+    // Cache asli tampil instan; data contoh lokal tidak ditampilkan seolah
+    // data asli selama proses menghubungkan (kunjungan pertama = skeleton,
+    // tapi fetch-nya sudah berjalan sejak <head>).
     const cache = readCache();
-    if (cache && !isSampleData(cache)) {
+    const hasRealCache = !!(cache && !isSampleData(cache));
+    let renderedSignature = null;
+    if (hasRealCache) {
       filesData = cache;
+      const t0 = performance.now();
+      loading.classList.add("hidden");
+      grid.classList.remove("hidden");
       renderFiles();
+      renderedSignature = dataSignature(filesData);
+      if (window.__configFilePerf) {
+        window.__configFilePerf.cacheRenderMs = Math.round((performance.now() - t0) * 10) / 10;
+        window.__configFilePerf.cacheCount = filesData.length;
+        console.info("[Config File] render cache: " + window.__configFilePerf.cacheRenderMs +
+          " ms (" + filesData.length + " file), sinkronisasi berjalan di latar");
+      }
+      setDbStatus("sync-cache");
     } else {
+      setDbStatus("sync");
       loading.classList.remove("hidden");
       grid.classList.add("hidden");
       document.getElementById("emptyState").classList.add("hidden");
@@ -1092,28 +1188,61 @@
     try {
       let data;
       try {
-        data = await fetchSheetWithRetry(scriptUrl());
+        data = await fetchSheetWithRetry(scriptUrl(), !manual);
       } catch (primaryError) {
         // URL pilihan admin gagal: otomatis kembali ke database utama.
         if (scriptUrl() === DEFAULT_SCRIPT_URL) throw primaryError;
         console.error("URL sesi gagal, mencoba database utama:", primaryError);
-        data = await fetchSheetWithRetry(DEFAULT_SCRIPT_URL);
+        data = await fetchSheetWithRetry(DEFAULT_SCRIPT_URL, false);
         sessionScriptUrl = null;
         document.getElementById("scriptUrlInput").value = DEFAULT_SCRIPT_URL;
         showToast("URL tersimpan gagal, terhubung ke database utama.", "warning");
       }
       if (generation !== syncGeneration) return;
-      filesData = data;
-      safeSet(STORAGE_KEY_FILES, JSON.stringify(filesData));
       safeSet(STORAGE_KEY_SCRIPT_URL, DEFAULT_SCRIPT_URL);
-      setDbStatus("online");
-      if (manual) showToast("Terhubung ke database. Data terbaru dimuat dari Google Sheet.", "success");
+      safeSet(STORAGE_KEY_CACHE_TS, String(Date.now()));
+      if (window.__configFilePerf) {
+        window.__configFilePerf.syncTotalMs =
+          Math.round(performance.now() - window.__configFilePerf.headFetchStart);
+        console.info("[Config File] render cache: " +
+          (window.__configFilePerf.cacheRenderMs === null ? "-" : window.__configFilePerf.cacheRenderMs + " ms") +
+          " (" + window.__configFilePerf.cacheCount + " file), sinkron selesai: " +
+          window.__configFilePerf.syncTotalMs + " ms sejak <head>, fetch head dipakai ulang: " +
+          window.__configFilePerf.earlyFetchReused);
+      }
+      if (pendingWrites > 0) {
+        // Jangan timpa perubahan admin yang belum terkirim; setelah antrean
+        // tulis selesai, data dimuat ulang untuk rekonsiliasi.
+        writeNeedsReconcile = true;
+        setDbStatus("sync-cache");
+        if (manual) showToast("Menyinkronkan perubahan ke Google Sheet...", "info");
+      } else {
+        const signature = dataSignature(data);
+        const changed = renderedSignature === null || signature !== renderedSignature;
+        if (changed) {
+          filesData = data;
+          safeSet(STORAGE_KEY_FILES, JSON.stringify(filesData));
+          loading.classList.add("hidden");
+          grid.classList.remove("hidden");
+          // Tanpa animasi/FLIP: update latar tidak menggeser yang sedang dibaca.
+          renderFiles({ animate: false, flip: false });
+        }
+        // Data sama: tidak render ulang sama sekali.
+        setDbStatus("online");
+        if (manual) showToast("Terhubung ke database. Data terbaru dimuat dari Google Sheet.", "success");
+      }
     } catch (error) {
       if (generation !== syncGeneration) return;
       console.error("Gagal mengambil dari Google Sheet:", error);
       const fallback = readCache();
       const showingSample = !fallback || isSampleData(fallback);
-      loadLocalData();
+      if (renderedSignature === null) {
+        loadLocalData();
+        loading.classList.add("hidden");
+        grid.classList.remove("hidden");
+        renderFiles({ animate: false, flip: false });
+      }
+      // Cache yang sudah tampil dibiarkan apa adanya.
       setDbStatus("error");
       showToast(showingSample
         ? "Gagal terhubung ke database. Yang tampil data contoh lokal, klik Coba Lagi."
@@ -1124,7 +1253,6 @@
       loading.classList.add("hidden");
       grid.classList.remove("hidden");
       refreshBtn.classList.remove("spinning");
-      renderFiles();
     }
   }
 
@@ -1136,21 +1264,28 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
 
-  function highlight(text, query) {
+  function highlightWith(text, regex) {
     const safe = escapeHtml(text);
-    if (!query) return safe;
-    const pattern = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return safe.replace(new RegExp("(" + pattern + ")", "gi"), "<mark>$1</mark>");
+    return regex ? safe.replace(regex, "<mark>$1</mark>") : safe;
   }
 
-  // Konversi link Google Drive agar bisa langsung unduh.
+  function isSafeHttpUrl(url) {
+    try {
+      const parsed = new URL(String(url || "").trim());
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch (e) { return false; }
+  }
+
+  // Konversi link Google Drive agar bisa langsung unduh. Skema selain
+  // http/https (mis. javascript:) tidak pernah dijadikan tautan.
   function getDirectDownloadUrl(url) {
-    if (!url) return "#";
+    if (!isSafeHttpUrl(url)) return "#";
     const match = String(url).match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-    return match ? "https://drive.google.com/uc?export=download&id=" + match[1] : url;
+    return match ? "https://drive.google.com/uc?export=download&id=" + match[1] : String(url).trim();
   }
 
   function copyLink(url) {
+    if (!isSafeHttpUrl(url)) { showToast("Link file tidak valid.", "error"); return; }
     const done = () => showToast("Link unduhan berhasil disalin!", "success");
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
@@ -1168,11 +1303,35 @@
   }
 
   // ============ CHIP KATEGORI ============
+  // Kategori, tautan unduh, dan teks pencarian tiap item dihitung sekali
+  // lalu di-cache per objek, jadi filter/pencarian tidak mengulang regex
+  // dan normalisasi untuk 144 file pada setiap ketikan.
+  const itemMetaCache = new WeakMap();
+  function getItemMeta(item) {
+    let meta = itemMetaCache.get(item);
+    if (!meta) {
+      const cat = normalizeCategory(item.category);
+      meta = {
+        cat: cat,
+        meta: CATEGORY_META[cat],
+        directUrl: getDirectDownloadUrl(item.url),
+        haystack: (String(item.title || "") + " " + String(item.description || "") + " " + cat).toLowerCase()
+      };
+      itemMetaCache.set(item, meta);
+    }
+    return meta;
+  }
+
+  let lastChipSignature = null;
   function renderChips() {
     const wrap = document.getElementById("categoryChips");
     const counts = { "Semua": filesData.length };
     CATEGORIES.forEach(c => counts[c] = 0);
-    filesData.forEach(f => counts[normalizeCategory(f.category)]++);
+    filesData.forEach(f => counts[getItemMeta(f).cat]++);
+    const signature = selectedCategory + "|" +
+      ["Semua"].concat(CATEGORIES).map(c => counts[c]).join(",");
+    if (signature === lastChipSignature && wrap.children.length) return;
+    lastChipSignature = signature;
     // Morph: ingat posisi chip aktif lama, geser chip aktif baru dari sana.
     const oldActive = wrap.querySelector(".chip.active");
     const oldRect = oldActive ? oldActive.getBoundingClientRect() : null;
@@ -1182,7 +1341,7 @@
       const active = selectedCategory === cat;
       const pop = prevChipCounts && prevChipCounts[cat] !== counts[cat] ? " pop" : "";
       return `<button type="button" class="chip${active ? " active" : ""}" data-cat="${escapeHtml(cat)}"
-        aria-pressed="${active}" onclick="selectCategory('${escapeHtml(cat)}')">
+        aria-pressed="${active}">
         <svg class="icon" aria-hidden="true"><use href="#${meta.icon}"/></svg>${escapeHtml(cat)}
         <span class="n${pop}">${counts[cat]}</span></button>`;
     }).join("");
@@ -1207,27 +1366,50 @@
     renderFiles();
   }
 
+  document.getElementById("categoryChips").addEventListener("click", function (e) {
+    const chip = e.target.closest(".chip[data-cat]");
+    if (!chip) return;
+    const cat = chip.getAttribute("data-cat");
+    if (cat === "Semua" || CATEGORIES.includes(cat)) selectCategory(cat);
+  });
+
   // ============ RENDER DAFTAR FILE ============
-  function renderFiles() {
+  // Seluruh kartu dibangun sebagai satu string HTML lalu dipasang sekali.
+  // Animasi masuk hanya untuk 12 kartu pertama (langsung terbaca & bisa
+  // diklik), FLIP hanya untuk kartu yang sedang terlihat di layar.
+  function renderFiles(options) {
+    options = options || {};
+    const animate = options.animate !== false;
+    const flip = options.flip !== false && !reduceMotion;
     renderChips();
     const grid = document.getElementById("fileGrid");
     const emptyState = document.getElementById("emptyState");
     const query = document.getElementById("searchInput").value.toLowerCase().trim();
+    const queryRegex = query
+      ? new RegExp("(" + query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi")
+      : null;
 
     // Urutan tampil mengikuti urutan data dari Sheet apa adanya.
     const filtered = filesData.filter(item => {
-      const cat = normalizeCategory(item.category);
-      const matchCategory = selectedCategory === "Semua" || cat === selectedCategory;
-      const haystack = (String(item.title || "") + " " + String(item.description || "") + " " + cat).toLowerCase();
-      return matchCategory && (!query || haystack.includes(query));
+      const meta = getItemMeta(item);
+      const matchCategory = selectedCategory === "Semua" || meta.cat === selectedCategory;
+      return matchCategory && (!query || meta.haystack.includes(query));
     });
 
-    // FLIP: ingat posisi kartu lama agar perpindahan terasa meluncur.
+    // FLIP: ingat posisi kartu yang terlihat agar perpindahan terasa meluncur.
     const oldRects = {};
-    if (!reduceMotion) {
-      grid.querySelectorAll(".card[data-id]").forEach(el => {
-        oldRects[el.getAttribute("data-id")] = el.getBoundingClientRect();
-      });
+    if (flip) {
+      let stored = 0;
+      const cards = grid.querySelectorAll(".card[data-id]");
+      for (let i = 0; i < cards.length && stored < 24; i++) {
+        const rect = cards[i].getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight) {
+          oldRects[cards[i].getAttribute("data-id")] = rect;
+          stored++;
+        } else if (stored > 0 && rect.top >= window.innerHeight) {
+          break;
+        }
+      }
     }
 
     grid.className = "grid" + (viewMode === "list" ? " list" : "");
@@ -1241,12 +1423,12 @@
     emptyState.classList.add("hidden");
 
     grid.innerHTML = filtered.map((item, index) => {
-      const cat = normalizeCategory(item.category);
-      const meta = CATEGORY_META[cat];
-      const directUrl = getDirectDownloadUrl(item.url);
-      const delay = Math.min(index * 45, 360);
+      const itemMeta = getItemMeta(item);
+      const cat = itemMeta.cat;
+      const meta = itemMeta.meta;
+      const cardIn = animate && index < 12;
       return `
-      <article class="card glass" data-id="${escapeHtml(item.id)}" style="animation-delay:${delay}ms">
+      <article class="card glass${cardIn ? " card-in" : ""}" data-id="${escapeHtml(item.id)}"${cardIn ? ` style="animation-delay:${index * 28}ms"` : ""}>
         <div class="card-top">
           <span class="tile ${meta.cls}"><svg class="icon" aria-hidden="true"><use href="#${meta.icon}"/></svg></span>
           <div class="badges">
@@ -1255,26 +1437,26 @@
           </div>
         </div>
         <div class="card-main">
-          <h3>${highlight(item.title || "Tanpa judul", query)}</h3>
-          <p>${highlight(item.description || "Tidak ada deskripsi tambahan.", query)}</p>
+          <h3>${highlightWith(item.title || "Tanpa judul", queryRegex)}</h3>
+          <p>${highlightWith(item.description || "Tidak ada deskripsi tambahan.", queryRegex)}</p>
         </div>
         <div>
           <div class="card-actions">
-            <a class="btn btn-accent" href="${escapeHtml(directUrl)}" target="_blank" rel="noopener noreferrer" onclick="downloadFeedback(this)">
+            <a class="btn btn-accent" href="${escapeHtml(itemMeta.directUrl)}" target="_blank" rel="noopener noreferrer" onclick="downloadFeedback(this)">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-download"/></svg>Unduh File
               <span class="dl-progress" aria-hidden="true"></span>
             </a>
             <button class="mini-btn" type="button" title="Salin tautan" aria-label="Salin tautan ${escapeHtml(item.title || "")}"
-              onclick="copyLink('${escapeHtml(item.url || "")}')">
+              data-action="copy" data-id="${escapeHtml(item.id)}">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-copy"/></svg>
             </button>
           </div>
           ${isAdmin ? `
           <div class="admin-actions">
-            <button class="btn btn-edit" type="button" onclick="openFormModal('${escapeHtml(item.id)}')">
+            <button class="btn btn-edit" type="button" data-action="edit" data-id="${escapeHtml(item.id)}">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-edit"/></svg>Edit
             </button>
-            <button class="btn btn-del" type="button" onclick="confirmDelete('${escapeHtml(item.id)}')">
+            <button class="btn btn-del" type="button" data-action="delete" data-id="${escapeHtml(item.id)}">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-trash"/></svg>Hapus
             </button>
           </div>` : ""}
@@ -1282,7 +1464,7 @@
       </article>`;
     }).join("");
 
-    if (!reduceMotion) {
+    if (flip) {
       grid.querySelectorAll(".card[data-id]").forEach(el => {
         const old = oldRects[el.getAttribute("data-id")];
         if (!old || !el.animate) return;
@@ -1297,6 +1479,23 @@
     }
   }
 
+  // Satu listener untuk semua tombol kartu; id/URL dari Sheet tidak pernah
+  // disisipkan ke kode JavaScript inline.
+  document.getElementById("fileGrid").addEventListener("click", function (e) {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-id");
+    const action = btn.getAttribute("data-action");
+    if (action === "copy") {
+      const item = filesData.find(f => String(f.id) === String(id));
+      if (item) copyLink(item.url || "");
+    } else if (action === "edit") {
+      openFormModal(id);
+    } else if (action === "delete") {
+      confirmDelete(id);
+    }
+  });
+
   function downloadFeedback(btn) {
     btn.classList.remove("downloading");
     void btn.offsetWidth;
@@ -1306,11 +1505,19 @@
   }
 
   // ============ PENCARIAN & TAMPILAN ============
+  let searchRenderRaf = null;
+  function scheduleSearchRender() {
+    if (searchRenderRaf) cancelAnimationFrame(searchRenderRaf);
+    searchRenderRaf = requestAnimationFrame(function () {
+      searchRenderRaf = null;
+      renderFiles({ animate: false, flip: false });
+    });
+  }
   function onSearchInput() {
     const input = document.getElementById("searchInput");
     document.getElementById("searchClear").classList.toggle("hidden", input.value === "");
     document.getElementById("searchSuggest").classList.toggle("hidden", input.value !== "");
-    renderFiles();
+    scheduleSearchRender();
   }
   function onSearchFocus() {
     if (document.getElementById("searchInput").value === "") {
@@ -1329,20 +1536,22 @@
     const input = document.getElementById("searchInput");
     input.value = "";
     document.getElementById("searchClear").classList.add("hidden");
-    renderFiles();
+    if (searchRenderRaf) { cancelAnimationFrame(searchRenderRaf); searchRenderRaf = null; }
+    renderFiles({ animate: false, flip: false });
     input.focus();
   }
   function resetFilters() {
     document.getElementById("searchInput").value = "";
     document.getElementById("searchClear").classList.add("hidden");
     selectedCategory = "Semua";
+    if (searchRenderRaf) { cancelAnimationFrame(searchRenderRaf); searchRenderRaf = null; }
     renderFiles();
   }
   function setView(mode) {
     viewMode = mode;
     try { localStorage.setItem(VIEW_KEY, mode); } catch (e) {}
     applyViewUI();
-    renderFiles();
+    renderFiles({ animate: false });
   }
   function applyViewUI() {
     const g = document.getElementById("viewGridBtn");
@@ -1388,13 +1597,35 @@
     document.getElementById("adminIconUse").setAttribute("href", isAdmin ? "#ic-unlock" : "#ic-lock");
     document.getElementById("adminLabel").textContent = isAdmin ? "Keluar" : "Admin";
     btn.title = isAdmin ? "Keluar dari Mode Admin" : "Mode Admin";
-    renderFiles();
+    renderFiles({ animate: false, flip: false });
   }
 
 
   // Kirim perubahan ke Apps Script beserta password sesi untuk diverifikasi
   // di server. Penolakan server (HTTP gagal / status error) dilempar sebagai
   // error bertanda rejected agar tampilan bisa disinkronkan ulang ke data cloud.
+  // Perubahan admin tampil seketika di halaman; pengiriman ke Sheet berjalan
+  // di latar secara berurutan (satu per satu) agar tidak balapan di server.
+  // Toast + status header tetap jujur soal hasil sinkronisasinya.
+  function enqueueSheetWrite(job) {
+    pendingWrites++;
+    setDbStatus("sync-cache");
+    writeQueue = writeQueue.catch(function () {}).then(async function () {
+      let ok = false;
+      try { ok = await job(); } catch (err) { console.error(err); }
+      pendingWrites--;
+      if (pendingWrites === 0 && !sessionLocalOnly) {
+        if (writeNeedsReconcile) {
+          writeNeedsReconcile = false;
+          fetchFilesFromDB();
+        } else {
+          setDbStatus(ok ? "online" : "error");
+        }
+      }
+    });
+    return writeQueue;
+  }
+
   async function postToSheet(url, payload) {
     const response = await fetch(url, {
       method: "POST",
@@ -1449,11 +1680,6 @@
       description: document.getElementById("fileDescInput").value.trim()
     };
 
-    const saveBtn = document.getElementById("saveFileBtn");
-    const originalText = saveBtn.innerHTML;
-    saveBtn.disabled = true;
-    saveBtn.innerHTML = "Menyimpan...";
-
     if (isEdit) {
       const idx = filesData.findIndex(f => String(f.id) === String(idInput));
       if (idx !== -1) filesData[idx] = fileObj;
@@ -1464,26 +1690,30 @@
 
     const url = scriptUrl();
     if (url) {
-      try {
-        await postToSheet(url, { action: isEdit ? "edit" : "add", data: fileObj });
-        showToast(isEdit ? "Perubahan disimpan ke Google Sheet!" : "File ditambahkan ke Google Sheet!", "success");
-      } catch (err) {
-        console.error(err);
-        if (err && err.rejected) {
-          showToast("Server menolak perubahan: " + err.message + " Data dimuat ulang dari database.", "error");
-          fetchFilesFromDB();
-        } else {
-          showToast("Tersimpan di lokal, namun gagal sinkron ke Google Sheet.", "warning");
+      enqueueSheetWrite(async function () {
+        try {
+          await postToSheet(url, { action: isEdit ? "edit" : "add", data: fileObj });
+          safeSet(STORAGE_KEY_CACHE_TS, String(Date.now()));
+          showToast(isEdit ? "Perubahan disimpan ke Google Sheet!" : "File ditambahkan ke Google Sheet!", "success");
+          return true;
+        } catch (err) {
+          console.error(err);
+          if (err && err.rejected) {
+            writeNeedsReconcile = true;
+            showToast("Server menolak perubahan: " + err.message + " Data dimuat ulang dari database.", "error");
+          } else {
+            showToast("Tersimpan di lokal, namun gagal sinkron ke Google Sheet.", "warning");
+          }
+          return false;
         }
-      }
+      });
+      showToast("Tersimpan di halaman. Menyinkronkan ke Google Sheet...", "info");
     } else {
       showToast(isEdit ? "Data file berhasil diperbarui!" : "File baru berhasil ditambahkan!", "success");
     }
 
-    saveBtn.disabled = false;
-    saveBtn.innerHTML = originalText;
     closeFormModal();
-    renderFiles();
+    renderFiles({ animate: false, flip: false });
   }
 
   // ============ HAPUS FILE ============
@@ -1503,35 +1733,36 @@
   async function executeDelete() {
     if (!deleteTargetId) return;
     const idToDelete = deleteTargetId;
-    const btn = document.getElementById("confirmDeleteBtn");
-    btn.disabled = true;
-    btn.textContent = "Menghapus...";
 
     filesData = filesData.filter(f => String(f.id) !== String(idToDelete));
     safeSet(STORAGE_KEY_FILES, JSON.stringify(filesData));
 
     const url = scriptUrl();
     if (url) {
-      try {
-        await postToSheet(url, { action: "delete", id: idToDelete });
-        showToast("File dihapus dari Google Sheet!", "success");
-      } catch (err) {
-        console.error(err);
-        if (err && err.rejected) {
-          showToast("Server menolak penghapusan: " + err.message + " Data dimuat ulang dari database.", "error");
-          fetchFilesFromDB();
-        } else {
-          showToast("File dihapus secara lokal.", "warning");
+      enqueueSheetWrite(async function () {
+        try {
+          await postToSheet(url, { action: "delete", id: idToDelete });
+          safeSet(STORAGE_KEY_CACHE_TS, String(Date.now()));
+          showToast("File dihapus dari Google Sheet!", "success");
+          return true;
+        } catch (err) {
+          console.error(err);
+          if (err && err.rejected) {
+            writeNeedsReconcile = true;
+            showToast("Server menolak penghapusan: " + err.message + " Data dimuat ulang dari database.", "error");
+          } else {
+            showToast("File dihapus secara lokal.", "warning");
+          }
+          return false;
         }
-      }
+      });
+      showToast("Terhapus di halaman. Menyinkronkan ke Google Sheet...", "info");
     } else {
       showToast("File berhasil dihapus!", "success");
     }
 
-    btn.disabled = false;
-    btn.textContent = "Ya, Hapus";
     closeDeleteModal();
-    renderFiles();
+    renderFiles({ animate: false, flip: false });
   }
 
   // ============ KONFIGURASI GOOGLE SHEET (footer, khusus admin) ============
@@ -1690,7 +1921,6 @@
   // Langsung hubungkan ke database utama tanpa menunggu window.onload,
   // dan abaikan URL lama apa pun yang tersimpan di browser pengunjung.
   document.getElementById("scriptUrlInput").value = DEFAULT_SCRIPT_URL;
-  setDbStatus("sync");
   fetchFilesFromDB();
 </script>
 </body>
